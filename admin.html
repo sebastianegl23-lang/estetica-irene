@@ -115,6 +115,12 @@
           </a>
         </li>
         <li>
+          <a href="#" onclick="switchAdminTab('documentos', this)">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Documentos y Hash
+          </a>
+        </li>
+        <li>
           <a href="#" onclick="switchAdminTab('encuestas', this)">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             Encuesta PMV (Datos)
@@ -228,9 +234,9 @@
       <!-- ================= TAB: REVISAR CITAS ================= -->
       <div class="admin-tab-pane" id="tab-citas">
         <div style="background: #fff; padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px;">
-          <div style="display: flex; gap: 10px; align-items: center;">
-            <label class="form-label" style="margin: 0; font-size: 13px;">Filtrar por Estado:</label>
-            <select id="appointmentStatusFilter" class="form-control" style="width: 160px; padding: 8px;" onchange="loadAdminAppointments()">
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; width: 100%; max-width: 680px;">
+            <label class="form-label" style="margin: 0; font-size: 13px;">Estado:</label>
+            <select id="appointmentStatusFilter" class="form-control" style="width: auto; min-width: 150px; padding: 8px;" onchange="loadAdminAppointments()">
               <option value="Todos">Todos los estados</option>
               <option value="Pendiente">Pendiente</option>
               <option value="Confirmada">Confirmada</option>
@@ -238,8 +244,8 @@
               <option value="Cancelada">Cancelada</option>
             </select>
 
-            <label class="form-label" style="margin: 0 0 0 10px; font-size: 13px;">Fecha:</label>
-            <input type="date" id="appointmentDateFilter" class="form-control" style="width: 160px; padding: 8px;" onchange="loadAdminAppointments()">
+            <label class="form-label" style="margin: 0; font-size: 13px;">Fecha:</label>
+            <input type="date" id="appointmentDateFilter" class="form-control" style="width: auto; min-width: 150px; padding: 8px;" onchange="loadAdminAppointments()">
             <button class="btn btn-secondary btn-sm" onclick="clearDateFilter()">Limpiar</button>
           </div>
 
@@ -255,10 +261,10 @@
               <tr>
                 <th>Folio</th>
                 <th>Cliente y Contacto</th>
-                <th>Servicio</th>
-                <th>Estilista</th>
+                <th>Servicio y Productos</th>
+                <th>Estilista que Atiende</th>
                 <th>Fecha y Hora</th>
-                <th>Monto por Pagar</th>
+                <th>Total y Método de Pago</th>
                 <th>Notas</th>
                 <th>Estado</th>
                 <th>Gestión</th>
@@ -274,9 +280,9 @@
       <!-- ================= TAB: GESTIÓN DE PRODUCTOS (AGREGAR / EDITAR) ================= -->
       <div class="admin-tab-pane" id="tab-productos">
         <div style="background: #fff; padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px;">
-          <div style="display: flex; gap: 12px; align-items: center;">
-            <input type="text" id="adminProductSearch" placeholder="Buscar producto..." class="form-control" style="width: 250px; padding: 8px;" onkeyup="loadAdminProducts()">
-            <select id="adminProductCategoryFilter" class="form-control" style="width: 180px; padding: 8px;" onchange="loadAdminProducts()">
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; flex: 1;">
+            <input type="text" id="adminProductSearch" placeholder="Buscar producto..." class="form-control" style="flex: 1; min-width: 180px; max-width: 280px; padding: 8px;" onkeyup="loadAdminProducts()">
+            <select id="adminProductCategoryFilter" class="form-control" style="min-width: 170px; width: auto; padding: 8px;" onchange="loadAdminProducts()">
               <option value="Todos">Todas las categorías</option>
               <option value="Cuidado Capilar">Cuidado Capilar</option>
               <option value="Barbería & Caballero">Barbería & Caballero</option>
@@ -382,6 +388,31 @@
               </tr>
             </thead>
             <tbody id="adminEmailLogsTable">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= TAB: DOCUMENTOS ELECTRÓNICOS Y HASH ================= -->
+      <div class="admin-tab-pane" id="tab-documentos">
+        <div class="legal-alert-box">
+          <strong>⚠️ Aviso de Control Documental:</strong> La verificación mediante hash SHA-256 y firma ECDSA de prueba valida la integridad técnica de los documentos dentro de la plataforma, pero <strong>no sustituye una certificación formal</strong>. Los documentos fiscales simulados <strong>no tienen validez fiscal</strong>.
+        </div>
+        <h3 style="font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 15px;">Documentos Electrónicos Firmados (SHA-256 + ECDSA)</h3>
+        <div class="data-table-container">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Tipo de Documento</th>
+                <th>Hash SHA-256</th>
+                <th>Algoritmo Firma</th>
+                <th>Fecha Sellado</th>
+                <th>Verificar Integridad</th>
+              </tr>
+            </thead>
+            <tbody id="adminSignedDocsTable">
               <!-- Renderizado dinámico -->
             </tbody>
           </table>
@@ -617,6 +648,7 @@
     </div>
   </div>
 
+  <script src="js/crypto-docs.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

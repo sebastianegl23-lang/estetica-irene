@@ -75,6 +75,7 @@ function switchAdminTab(tabName, linkEl) {
     servicios: 'Catálogo de Servicios y Precios',
     cotizaciones: 'Cotizaciones en Línea Recibidas',
     correos: 'Bandeja de Confirmaciones por Correo',
+    documentos: 'Documentos Electrónicos y Verificación Hash',
     encuestas: 'Recopilación de Datos del PMV (Encuestas)',
     avisos: 'Avisos Continuos y Actualizaciones'
   };
@@ -87,6 +88,7 @@ function switchAdminTab(tabName, linkEl) {
   else if (tabName === 'servicios') loadAdminServices();
   else if (tabName === 'cotizaciones') loadAdminQuotes();
   else if (tabName === 'correos') loadAdminEmailLogs();
+  else if (tabName === 'documentos') loadAdminSignedDocs();
   else if (tabName === 'encuestas') loadAdminSurveys();
   else if (tabName === 'avisos') loadAdminAnnouncements();
 }
@@ -207,10 +209,14 @@ async function loadAdminAppointments() {
   tbody.innerHTML = appointments.map(apt => {
     const waMsg = encodeURIComponent(
       `¡Hola ${apt.client_name}! Te saludamos de Estética Unisex Irene.\n` +
-      `Te confirmamos tu cita con folio #${apt.folio} programada para el día ${apt.appointment_date} a las ${apt.appointment_time} hrs para tu servicio de "${apt.service_name}".\n` +
-      `Monto por pagar: $${formatMoney(apt.total_amount)} MXN. ¡Te esperamos!`
+      `Te confirmamos tu cita con folio #${apt.folio} programada para el día ${apt.appointment_date} a las ${apt.appointment_time} hrs para tu servicio de "${apt.service_name}" con ${apt.staff_name || 'tu estilista'}.\n` +
+      `Total único: $${formatMoney(apt.total_amount)} MXN (${apt.payment_method || 'Pago en Físico'}). ¡Te esperamos!`
     );
     const waUrl = `https://api.whatsapp.com/send?phone=52${(apt.client_phone || '').replace(/\D/g, '')}&text=${waMsg}`;
+    const productsHtml = (apt.products_included && apt.products_included.length > 0)
+      ? `<div style="margin-top:4px; font-size:11.5px; color:#0f766e;">🛍️ + ${apt.products_included.map(p => `${escapeHtml(p.name)} (x${p.quantity})`).join(', ')}</div>`
+      : '';
+    const paymentHtml = `<div style="font-size:11.5px; color:#475569; margin-top:2px;">${escapeHtml(apt.payment_method || 'Pago en Físico')}</div>`;
 
     return `
       <tr>
@@ -219,10 +225,10 @@ async function loadAdminAppointments() {
           <strong>${escapeHtml(apt.client_name)}</strong><br>
           <small style="color: var(--text-muted);">${escapeHtml(apt.client_phone)} &bull; ${escapeHtml(apt.client_email)}</small>
         </td>
-        <td><strong>${escapeHtml(apt.service_name || 'Servicio')}</strong></td>
+        <td><strong>${escapeHtml(apt.service_name || 'Servicio')}</strong>${productsHtml}</td>
         <td>${escapeHtml(apt.staff_name || 'Estilista')}</td>
         <td><strong>${apt.appointment_date}</strong><br><span style="color: var(--primary); font-weight: 700;">${apt.appointment_time} hrs</span></td>
-        <td><strong style="color: var(--primary-dark); font-size: 15px;">$${formatMoney(apt.total_amount)} MXN</strong></td>
+        <td><strong style="color: var(--primary-dark); font-size: 15px;">$${formatMoney(apt.total_amount)} MXN</strong>${paymentHtml}</td>
         <td><small style="color: #64748b;">${escapeHtml(apt.notes || 'Sin notas')}</small></td>
         <td><span class="status-badge ${apt.status}">${apt.status}</span></td>
         <td>
@@ -603,6 +609,39 @@ function viewEmailContent(id) {
 
 function closeViewEmailModal() {
   document.getElementById('viewEmailModal').classList.remove('active');
+}
+
+// ---------------- DOCUMENTOS ELECTRÓNICOS Y VERIFICACIÓN HASH ---------------- //
+function loadAdminSignedDocs() {
+  const tbody = document.getElementById('adminSignedDocsTable');
+  if (!tbody) return;
+  const docs = JSON.parse(localStorage.getItem('irene_signed_docs') || '[]');
+
+  if (docs.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">Aún no se han sellado documentos electrónicos en este navegador.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = docs.map((d, idx) => `
+    <tr>
+      <td><strong style="color: var(--primary);">#${escapeHtml(d.documento.folio || d.documento.folioFiscalSimuladoUUID || '-')}</strong></td>
+      <td>${escapeHtml(d.documento.tipoDocumento || '-')}</td>
+      <td><code style="font-size: 11px;">${escapeHtml((d.integridad.hashSHA256 || '').slice(0, 24))}...</code></td>
+      <td><small>${escapeHtml(d.integridad.algoritmoFirma || '-')}</small></td>
+      <td><small>${escapeHtml(d.integridad.fechaSellado || '-')}</small></td>
+      <td>
+        <button class="btn btn-primary btn-sm" onclick="verifyAdminDoc(${idx})">✓ Verificar Integridad</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function verifyAdminDoc(index) {
+  const docs = JSON.parse(localStorage.getItem('irene_signed_docs') || '[]');
+  const doc = docs[index];
+  if (!doc || typeof IreneCrypto === 'undefined') return;
+  const res = await IreneCrypto.verifyElectronicDocument(doc);
+  alert(`${res.valid ? '✓ ÍNTEGRO Y VÁLIDO' : '✗ ALTERADO'}\n\n${res.reason}\n\nHash SHA-256: ${res.recalculatedHash}`);
 }
 
 // ---------------- RECOPILACIÓN DE DATOS (ENCUESTA DEL PMV - PUNTO G) ---------------- //

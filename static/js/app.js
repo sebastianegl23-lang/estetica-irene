@@ -1,10 +1,10 @@
 /**
  * Estética Unisex Irene - Frontend Client Application
- * Compatible tanto con Servidor Local (Python REST API)
- * como con GitHub Pages (Client-side Storage y Simulación en Vivo)
+ * Soporta Servidor Local (Python REST API) y GitHub Pages (localStorage),
+ * Horarios coherentes con día/hora actual, Pago Unificado (Cita + Productos),
+ * Métodos Electrónicos (Tarjeta, SPEI, PayPal) + Físico y Firma Digital SHA-256.
  */
 
-// Datos semilla para funcionamiento estático en GitHub Pages
 const SEED_DATA = {
   products: [
     { id: 1, name: "Shampoo Matizador Rubio Radiante 500ml", category: "Cuidado Capilar", price: 480.00, stock: 15, description: "Fórmula profesional violeta que neutraliza visos amarillos y nutre el cabello teñido o decolorado.", image_url: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?w=500&auto=format&fit=crop&q=60" },
@@ -43,18 +43,16 @@ const SEED_DATA = {
   announcements: [
     { id: 1, title: "¡Semana de Renovación Capilar!", content: "Obtén un 15% de descuento en Alaciados con Keratina y Botox Capilar agendando de Martes a Jueves.", badge: "Descuento Especial" },
     { id: 2, title: "Aviso de Citas para Fiestas y Graduaciones", content: "Recomendamos agendar tus servicios de peinado y maquillaje con 48 horas de anticipación para garantizar tu horario preferido.", badge: "Recomendación" },
-    { id: 3, title: "Confirmación Digital Inmediata", content: "Recibe tu comprobante por correo electrónico y enlace directo de WhatsApp al agendar tu cita en nuestro portal.", badge: "Servicio Digital" }
+    { id: 3, title: "Pago Unificado y Recibo Criptográfico", content: "Ahora puedes pagar tu cita y tus productos juntos en un solo pago (Tarjeta, SPEI, PayPal o en Físico) con firma digital SHA-256.", badge: "Novedad Segura" }
   ],
   appointments: [
-    { id: 1, folio: "IRENE-261122-101", client_name: "María Fernanda Torres", client_phone: "5512345678", client_email: "mafer.torres@ejemplo.com", service_id: 1, staff_id: 1, service_name: "Corte de Cabello Dama (Lavado y Peinado Express)", staff_name: "Irene Mendoza", appointment_date: "2026-11-23", appointment_time: "10:00", total_amount: 280.00, notes: "Prefiere corte degrafilado", status: "Confirmada" },
-    { id: 2, folio: "IRENE-261122-102", client_name: "Alejandro Morales", client_phone: "5587654321", client_email: "alex.morales@ejemplo.com", service_id: 2, staff_id: 2, service_name: "Corte de Cabello Caballero & Perfilado", staff_name: "Carlos Valdés", appointment_date: "2026-11-23", appointment_time: "11:30", total_amount: 180.00, notes: "Fade con perfilado", status: "Pendiente" }
+    { id: 1, folio: "IRENE-261205-101", client_name: "María Fernanda Torres", client_phone: "5512345678", client_email: "mafer.torres@ejemplo.com", service_id: 1, staff_id: 1, service_name: "Corte de Cabello Dama (Lavado y Peinado Express)", staff_name: "Irene Mendoza", appointment_date: "2026-12-06", appointment_time: "10:00", total_amount: 280.00, payment_method: "Pago en Físico (En Sucursal)", payment_status: "Pendiente de Pago al Asistir / Recoger", notes: "Prefiere corte degrafilado", status: "Confirmada" },
+    { id: 2, folio: "IRENE-261205-102", client_name: "Alejandro Morales", client_phone: "5587654321", client_email: "alex.morales@ejemplo.com", service_id: 2, staff_id: 2, service_name: "Corte de Cabello Caballero & Perfilado", staff_name: "Carlos Valdés", appointment_date: "2026-12-06", appointment_time: "11:00", total_amount: 180.00, payment_method: "PayPal (Pago Electrónico)", payment_status: "Pagado vía PayPal (Sandbox Simulado)", notes: "Fade con perfilado", status: "Pendiente" }
   ]
 };
 
-// Detectar si estamos en GitHub Pages o ambiente estático
 const isStaticHost = window.location.hostname.endsWith('github.io') || window.location.protocol === 'file:' || !window.location.port;
 
-// Inicializador de LocalStorage para modo GitHub Pages
 function initLocalStorage() {
   if (!localStorage.getItem('irene_products')) {
     localStorage.setItem('irene_products', JSON.stringify(SEED_DATA.products));
@@ -74,12 +72,11 @@ function initLocalStorage() {
   if (!localStorage.getItem('irene_email_logs')) {
     localStorage.setItem('irene_email_logs', JSON.stringify([]));
   }
-  if (!localStorage.getItem('irene_survey_responses')) {
-    localStorage.setItem('irene_survey_responses', JSON.stringify([]));
+  if (!localStorage.getItem('irene_signed_docs')) {
+    localStorage.setItem('irene_signed_docs', JSON.stringify([]));
   }
 }
 
-// Estado global de la aplicación
 const state = {
   products: [],
   services: [],
@@ -89,20 +86,33 @@ const state = {
   selectedCategory: 'Todos',
   booking: {
     serviceId: null,
-    staffId: null,
+    staffId: 1,
     date: null,
     time: null,
-    servicePrice: 0
-  }
+    servicePrice: 0,
+    paymentMethod: 'Tarjeta',
+    paypalAuthorized: false,
+    paypalTxId: ''
+  },
+  standalonePayment: {
+    method: 'Tarjeta',
+    paypalAuthorized: false,
+    paypalTxId: ''
+  },
+  latestSignedDoc: null,
+  activeToastEl: null
 };
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   initLocalStorage();
-  loadInitialData();
+  await loadInitialData();
   setupEventListeners();
   loadCartFromStorage();
   setDefaultBookingDate();
-  setRating(1, 5); // Default de estrellas en encuesta
+  renderPaymentDetailsPanel('booking');
+  renderSecurityCatalogInfo();
+  await ensureSampleSignedDocForTesting();
+  refreshVerifierDocList();
 });
 
 async function loadInitialData() {
@@ -114,15 +124,21 @@ async function loadInitialData() {
   ]);
 }
 
+function getLocalTodayYYYYMMDD() {
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
 function setDefaultBookingDate() {
   const dateInput = document.getElementById('bookingDate');
   if (dateInput) {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    dateInput.min = `${yyyy}-${mm}-${dd}`;
-    dateInput.value = `${yyyy}-${mm}-${dd}`;
+    const todayStr = getLocalTodayYYYYMMDD();
+    dateInput.min = todayStr;
+    dateInput.value = todayStr;
+    state.booking.date = todayStr;
   }
 }
 
@@ -161,7 +177,6 @@ async function fetchServices() {
     }
   } catch (e) {}
 
-  // Fallback a LocalStorage / Seed (GitHub Pages)
   state.services = JSON.parse(localStorage.getItem('irene_services') || JSON.stringify(SEED_DATA.services));
   renderServices();
   populateBookingServices();
@@ -193,8 +208,8 @@ function renderServices() {
         </div>
         <p class="service-desc">${escapeHtml(s.description || 'Atención personalizada de primera calidad.')}</p>
       </div>
-      <div style="display: flex; gap: 8px; margin-top: 15px;">
-        <button class="btn btn-primary btn-sm" style="flex: 1;" onclick="selectServiceForBooking(${s.id})">
+      <div style="display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap;">
+        <button class="btn btn-primary btn-sm" style="flex: 1; min-width: 130px;" onclick="selectServiceForBooking(${s.id})">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           Agendar Cita
         </button>
@@ -242,7 +257,25 @@ function renderStaffSelect() {
     select.innerHTML = state.staff.map(st => `
       <option value="${st.id}">${escapeHtml(st.name)} (${escapeHtml(st.specialty)})</option>
     `).join('');
+    if (state.staff.length > 0) {
+      state.booking.staffId = parseInt(select.value) || state.staff[0].id;
+    }
   }
+}
+
+function getSelectedStaffObj() {
+  const select = document.getElementById('bookingStaff');
+  const staffId = parseInt(select ? select.value : state.booking.staffId) || 1;
+  return state.staff.find(st => st.id === staffId) || { id: staffId, name: 'Irene Mendoza', specialty: 'Estilista Principal' };
+}
+
+function onBookingStaffChange() {
+  const staff = getSelectedStaffObj();
+  state.booking.staffId = staff.id;
+  const previewStaff = document.getElementById('previewStaffName');
+  if (previewStaff) previewStaff.textContent = `${staff.name} — ${staff.specialty}`;
+  updateAmountPreview();
+  fetchAvailability();
 }
 
 // ---------------- CATÁLOGO DE PRODUCTOS ---------------- //
@@ -263,7 +296,6 @@ async function fetchProducts(category = null, search = null) {
     }
   } catch (e) {}
 
-  // LocalStorage en GitHub Pages
   let prods = JSON.parse(localStorage.getItem('irene_products') || JSON.stringify(SEED_DATA.products));
   if (category && category !== 'Todos') {
     prods = prods.filter(p => p.category === category);
@@ -304,7 +336,7 @@ function renderProducts() {
             <span class="product-price">$${formatMoney(p.price)} <small style="font-size: 11px; font-weight: normal; color: var(--text-muted);">MXN</small></span>
             <button class="btn btn-primary btn-sm" onclick="addToQuote('product', ${p.id}, '${escapeQuote(p.name)}', ${p.price}, '${escapeQuote(p.category)}')">
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              Cotizar
+              Agregar a Cotización
             </button>
           </div>
         </div>
@@ -330,7 +362,41 @@ function searchProducts(query) {
   }, 300);
 }
 
-// ---------------- AGENDADOR DE CITAS & HORARIOS ---------------- //
+// ---------------- HORARIOS COHERENTES CON DÍA Y HORA DEL USUARIO ---------------- //
+function getBusinessHoursForDate(dateStr) {
+  // Parse YYYY-MM-DD in local time safely
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const localDate = new Date(y, m - 1, d);
+  const dayOfWeek = localDate.getDay(); // 0 = Domingo, 6 = Sábado
+
+  const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const dayName = dayNames[dayOfWeek];
+
+  if (dayOfWeek === 0) {
+    // Domingo: 10:00 - 16:00
+    return { dayName, openLabel: '10:00 a 16:00 hrs', slots: ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'] };
+  }
+  if (dayOfWeek === 6) {
+    // Sábado: 09:00 - 18:00
+    return { dayName, openLabel: '09:00 a 18:00 hrs', slots: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'] };
+  }
+  // Lunes a Viernes: 09:00 - 19:00
+  return { dayName, openLabel: '09:00 a 19:00 hrs', slots: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'] };
+}
+
+function isSlotInPastForUser(dateStr, timeStr) {
+  const now = new Date();
+  const todayStr = getLocalTodayYYYYMMDD();
+  if (dateStr < todayStr) return true;
+  if (dateStr > todayStr) return false;
+
+  // Mismo día: comparar contra la hora + minutos actuales del usuario (mínimo 30 min de margen)
+  const [slotHour, slotMin] = timeStr.split(':').map(Number);
+  const slotDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), slotHour, slotMin, 0);
+  const minAllowedTime = new Date(now.getTime() + 30 * 60000);
+  return slotDate <= minAllowedTime;
+}
+
 function selectServiceForBooking(serviceId) {
   const select = document.getElementById('bookingService');
   if (select) {
@@ -345,6 +411,7 @@ function onBookingServiceChange() {
   const select = document.getElementById('bookingService');
   const serviceId = parseInt(select.value);
   const previewBox = document.getElementById('serviceSummaryPreview');
+  const staff = getSelectedStaffObj();
 
   if (!serviceId) {
     state.booking.serviceId = null;
@@ -360,6 +427,7 @@ function onBookingServiceChange() {
 
     document.getElementById('previewServiceName').textContent = service.name;
     document.getElementById('previewServiceDesc').textContent = `${service.duration_mins} minutos aprox. | ${service.category}`;
+    document.getElementById('previewStaffName').textContent = `${staff.name} — ${staff.specialty}`;
     document.getElementById('previewServicePrice').textContent = `$${formatMoney(service.price)} MXN`;
     if (previewBox) previewBox.style.display = 'block';
 
@@ -371,20 +439,37 @@ async function fetchAvailability() {
   const dateInput = document.getElementById('bookingDate');
   const staffSelect = document.getElementById('bookingStaff');
   const slotsContainer = document.getElementById('timeSlotsContainer');
+  const hoursHint = document.getElementById('businessHoursHint');
+  const clockHint = document.getElementById('currentClockHint');
 
   if (!dateInput || !slotsContainer) return;
 
-  const dateVal = dateInput.value;
-  const staffVal = staffSelect ? staffSelect.value : 'all';
+  const todayStr = getLocalTodayYYYYMMDD();
+  dateInput.min = todayStr;
 
-  if (!dateVal) {
-    slotsContainer.innerHTML = '<div style="grid-column: 1/-1; color: var(--text-muted); font-size: 13px;">Por favor selecciona una fecha válida.</div>';
-    return;
+  let dateVal = dateInput.value;
+  if (!dateVal || dateVal < todayStr) {
+    dateVal = todayStr;
+    dateInput.value = todayStr;
   }
 
+  const staffVal = staffSelect ? staffSelect.value : 'all';
   state.booking.date = dateVal;
 
-  const allSlots = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const min = String(now.getMinutes()).padStart(2, '0');
+
+  const schedule = getBusinessHoursForDate(dateVal);
+  if (hoursHint) {
+    hoursHint.textContent = `Horario de atención para ${schedule.dayName}: ${schedule.openLabel}`;
+  }
+  if (clockHint) {
+    clockHint.textContent =
+      dateVal === todayStr
+        ? `🕒 Tu hora actual es ${hh}:${min} hrs (los horarios pasados de hoy se bloquean automáticamente).`
+        : `📅 Mostrando horarios completos disponibles para el ${schedule.dayName} ${dateVal}.`;
+  }
 
   let busyTimes = new Set();
   if (!isStaticHost) {
@@ -392,13 +477,14 @@ async function fetchAvailability() {
       const res = await fetch(`/api/availability?date=${dateVal}&staff_id=${staffVal}`);
       if (res.ok) {
         const data = await res.json();
-        renderSlots(data.slots);
-        return;
+        (data.slots || []).forEach(s => {
+          if (!s.available) busyTimes.add(s.time);
+        });
       }
     } catch (e) {}
   }
 
-  // En GitHub Pages / local storage:
+  // Combinar también con citas guardadas localmente
   const appointments = JSON.parse(localStorage.getItem('irene_appointments') || JSON.stringify(SEED_DATA.appointments));
   appointments.forEach(apt => {
     if (apt.appointment_date === dateVal && apt.status !== 'Cancelada') {
@@ -408,15 +494,43 @@ async function fetchAvailability() {
     }
   });
 
-  const slots = allSlots.map(time => ({ time, available: !busyTimes.has(time) }));
+  const slots = schedule.slots.map(time => {
+    const isPast = isSlotInPastForUser(dateVal, time);
+    const isBusy = busyTimes.has(time);
+    return {
+      time,
+      available: !isPast && !isBusy,
+      reason: isPast ? 'Hora pasada' : isBusy ? 'Ya reservado' : 'Disponible'
+    };
+  });
+
+  // Limpiar selección previa si ya no está disponible
+  const currentSelected = slots.find(s => s.time === state.booking.time);
+  if (!currentSelected || !currentSelected.available) {
+    state.booking.time = null;
+    const btnNext = document.getElementById('btnToStep3');
+    if (btnNext) btnNext.disabled = true;
+  }
+
   renderSlots(slots);
 }
 
 function renderSlots(slots) {
   const slotsContainer = document.getElementById('timeSlotsContainer');
+  const availableCount = slots.filter(s => s.available).length;
+
+  if (availableCount === 0) {
+    slotsContainer.innerHTML = `
+      <div style="grid-column: 1/-1; background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; padding: 12px; border-radius: 8px; font-size: 13px;">
+        No quedan horarios disponibles para esta fecha (todos han pasado o ya están reservados). Por favor selecciona otra fecha en el calendario.
+      </div>
+    `;
+    return;
+  }
+
   slotsContainer.innerHTML = slots.map(s => {
     if (!s.available) {
-      return `<button type="button" class="time-slot-btn disabled" title="Horario no disponible" disabled>${s.time}</button>`;
+      return `<button type="button" class="time-slot-btn disabled" title="${s.reason}" disabled>${s.time}<br><small style="font-size:9.5px;font-weight:500;">${s.reason}</small></button>`;
     }
     const isSelected = state.booking.time === s.time;
     return `
@@ -438,16 +552,73 @@ function selectTimeSlot(time, element) {
   updateAmountPreview();
 }
 
+function getCartSubtotal() {
+  return state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
+
 function updateAmountPreview() {
   const service = state.services.find(s => s.id === state.booking.serviceId);
+  const staff = getSelectedStaffObj();
   const totalAmountEl = document.getElementById('summaryTotalAmount');
   const detailsEl = document.getElementById('summaryDetailsText');
+  const breakdownList = document.getElementById('unifiedBreakdownList');
+  const toggleWrap = document.getElementById('includeCartToggleWrapper');
+  const includeCartCheckbox = document.getElementById('includeCartInBooking');
 
-  if (totalAmountEl && service) {
-    totalAmountEl.textContent = `$${formatMoney(service.price)} MXN`;
+  const hasCartItems = state.cart.length > 0;
+  if (toggleWrap) {
+    toggleWrap.style.display = hasCartItems ? 'inline-flex' : 'none';
+  }
+
+  const includeProducts = hasCartItems && (!includeCartCheckbox || includeCartCheckbox.checked);
+  const servicePrice = service ? parseFloat(service.price) : 0;
+  const productsSubtotal = includeProducts ? getCartSubtotal() : 0;
+  const grandTotal = servicePrice + productsSubtotal;
+
+  if (breakdownList && service) {
+    let html = `
+      <div class="breakdown-row">
+        <div>
+          <strong>Servicio seleccionado:</strong><br>
+          <span>${escapeHtml(service.name)} (${service.duration_mins} min)</span>
+        </div>
+        <strong style="color: var(--primary-dark); white-space: nowrap;">$${formatMoney(servicePrice)} MXN</strong>
+      </div>
+      <div class="breakdown-row highlight-stylist">
+        <div>
+          <strong>👤 Estilista / Persona que atenderá:</strong><br>
+          <span>${escapeHtml(staff.name)}</span>
+          <small style="display:block; color: var(--text-muted);">${escapeHtml(staff.specialty)}</small>
+        </div>
+        <span style="font-size: 12px; color: #0f766e; font-weight: 700; white-space: nowrap;">${state.booking.date || '-'} &bull; ${state.booking.time || '-'} hrs</span>
+      </div>
+    `;
+
+    if (includeProducts) {
+      html += state.cart.map((item, idx) => `
+        <div class="breakdown-row">
+          <div>
+            <strong>🛍️ Producto / Adicional:</strong> ${escapeHtml(item.name)} <span style="color:var(--text-muted);">(x${item.quantity})</span>
+            <div style="margin-top: 4px;">
+              <button type="button" class="btn-remove-item" style="padding: 3px 8px; font-size: 11px;" onclick="removeQuoteItem(${idx})">
+                ✕ Quitar de este pago
+              </button>
+            </div>
+          </div>
+          <strong style="color: var(--dark); white-space: nowrap;">$${formatMoney(item.price * item.quantity)} MXN</strong>
+        </div>
+      `).join('');
+    }
+
+    breakdownList.innerHTML = html;
+  }
+
+  if (totalAmountEl) {
+    totalAmountEl.textContent = `$${formatMoney(grandTotal)} MXN`;
   }
   if (detailsEl && service) {
-    detailsEl.textContent = `Servicio: ${service.name} | Fecha: ${state.booking.date || 'Por elegir'} | Hora: ${state.booking.time || 'Por elegir'}`;
+    const prodNote = includeProducts ? ` + ${state.cart.length} producto(s)` : '';
+    detailsEl.textContent = `Servicio: ${service.name}${prodNote} | Atiende: ${staff.name} | Fecha: ${state.booking.date || 'Por elegir'} | Hora: ${state.booking.time || 'Por elegir'}`;
   }
 }
 
@@ -461,11 +632,13 @@ function goToStep(stepNumber) {
   }
 
   if (stepNumber === 3) {
-    if (!state.booking.time) {
-      alert('Por favor selecciona un horario disponible.');
+    if (!state.booking.time || isSlotInPastForUser(state.booking.date, state.booking.time)) {
+      alert('Por favor selecciona un horario disponible y válido para la fecha elegida.');
+      fetchAvailability();
       return;
     }
     updateAmountPreview();
+    renderPaymentDetailsPanel('booking');
   }
 
   document.querySelectorAll('.wizard-step-pane').forEach((pane, idx) => {
@@ -482,90 +655,333 @@ function goToStep(stepNumber) {
   }
 }
 
+// ---------------- MÉTODOS DE PAGO (TARJETA, TRANSFERENCIA, PAYPAL, FÍSICO) ---------------- //
+function selectPaymentMethod(context, method, buttonEl) {
+  const containerId = context === 'booking' ? 'bookingPaymentMethods' : 'standalonePaymentMethods';
+  const container = document.getElementById(containerId);
+  if (container) {
+    container.querySelectorAll('.payment-method-card').forEach(btn => btn.classList.remove('selected'));
+    if (buttonEl) buttonEl.classList.add('selected');
+  }
+
+  if (context === 'booking') {
+    state.booking.paymentMethod = method;
+    state.booking.paypalAuthorized = false;
+  } else {
+    state.standalonePayment.method = method;
+    state.standalonePayment.paypalAuthorized = false;
+  }
+  renderPaymentDetailsPanel(context);
+}
+
+function renderPaymentDetailsPanel(context) {
+  const panelId = context === 'booking' ? 'bookingPaymentPanel' : 'standalonePaymentPanel';
+  const panel = document.getElementById(panelId);
+  if (!panel) return;
+
+  const method = context === 'booking' ? state.booking.paymentMethod : state.standalonePayment.method;
+  const prefix = context === 'booking' ? 'bk' : 'st';
+
+  if (method === 'Tarjeta') {
+    panel.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <strong style="color: var(--dark); font-size: 14px;">💳 Pago Electrónico con Tarjeta (Simulación Segura SSL/Tokenizada)</strong>
+        <span style="font-size: 11px; background: #ecfdf5; color: #047857; padding: 3px 8px; border-radius: 99px; font-weight: 700;">No almacena CVV ni número completo</span>
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="${prefix}CardHolder">Nombre del Titular *</label>
+        <input type="text" id="${prefix}CardHolder" class="form-control" placeholder="Como aparece en la tarjeta">
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="${prefix}CardNumber">Número de Tarjeta (16 dígitos - Prueba Luhn) *</label>
+        <input type="text" id="${prefix}CardNumber" class="form-control" maxlength="19" placeholder="Ej. 4532 1100 2200 3300" oninput="formatCardInput(this)">
+        <small style="font-size: 11.5px; color: var(--text-muted);">Tarjeta de prueba válida Luhn: <code>4532 1100 2200 3300</code> (o cualquier tarjeta válida).</small>
+      </div>
+      <div class="payment-form-grid">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="${prefix}CardExp">Vencimiento (MM/AA) *</label>
+          <input type="text" id="${prefix}CardExp" class="form-control" maxlength="5" placeholder="12/28">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="${prefix}CardCvv">CVV *</label>
+          <input type="password" id="${prefix}CardCvv" class="form-control" maxlength="4" placeholder="123">
+        </div>
+      </div>
+    `;
+  } else if (method === 'Transferencia') {
+    const refCode = `IRENE-${Math.floor(10000 + Math.random() * 90000)}`;
+    panel.innerHTML = `
+      <strong style="color: var(--dark); font-size: 14px; display: block; margin-bottom: 10px;">🏦 Transferencia Electrónica SPEI</strong>
+      <div class="spei-box">
+        <div><strong>Banco Destino:</strong> BBVA México (Entorno de Prueba)</div>
+        <div><strong>Beneficiario:</strong> Estética Unisex Irene S.A. de C.V.</div>
+        <div><strong>CLABE Interbancaria:</strong> <code>0121 8000 1234 5678 90</code></div>
+        <div><strong>Referencia sugerida:</strong> <code id="${prefix}SpeiSuggestedRef">${refCode}</code></div>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="${prefix}SpeiRefInput">Clave de Rastreo / Folio de Transferencia *</label>
+        <input type="text" id="${prefix}SpeiRefInput" class="form-control" value="${refCode}" placeholder="Ingresa tu clave de rastreo SPEI">
+        <small style="font-size: 11.5px; color: var(--text-muted);">Tu pago se sellará criptográficamente en el comprobante electrónico.</small>
+      </div>
+    `;
+  } else if (method === 'PayPal') {
+    const isAuth = context === 'booking' ? state.booking.paypalAuthorized : state.standalonePayment.paypalAuthorized;
+    const txId = context === 'booking' ? state.booking.paypalTxId : state.standalonePayment.paypalTxId;
+    panel.innerHTML = `
+      <strong style="color: var(--dark); font-size: 14px; display: block; margin-bottom: 10px;">🅿️ PayPal Checkout (Sandbox Simulado)</strong>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="${prefix}PaypalEmail">Correo de tu cuenta PayPal *</label>
+        <input type="email" id="${prefix}PaypalEmail" class="form-control" placeholder="cliente@paypal-sandbox.com">
+      </div>
+      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <button type="button" class="paypal-btn-sim" onclick="authorizePaypalSandbox('${context}')">
+          <span>Autorizar Pago con PayPal</span>
+        </button>
+        <span id="${prefix}PaypalStatus" style="font-size: 13px; font-weight: 700; color: ${isAuth ? '#047857' : '#64748b'};">
+          ${isAuth ? `✓ Autorizado (${txId})` : 'Pendiente de autorizar'}
+        </span>
+      </div>
+    `;
+  } else {
+    panel.innerHTML = `
+      <div style="background: #f0fdfa; border-left: 4px solid var(--primary); padding: 12px; border-radius: 6px; font-size: 13.5px; color: #0f766e;">
+        <strong>🏪 Pago en Físico Seleccionado:</strong><br>
+        Reservarás tu cita y/o productos ahora sin cargo en línea, y liquidarás el <strong>Total Único en una sola exhibición</strong> directamente en sucursal (efectivo o terminal bancaria) al asistir a tu cita o recoger tu pedido.
+      </div>
+    `;
+  }
+}
+
+function formatCardInput(input) {
+  let v = input.value.replace(/\D/g, '').substring(0, 16);
+  input.value = v.replace(/(.{4})/g, '$1 ').trim();
+}
+
+function authorizePaypalSandbox(context) {
+  const prefix = context === 'booking' ? 'bk' : 'st';
+  const emailInput = document.getElementById(`${prefix}PaypalEmail`);
+  const email = (emailInput ? emailInput.value : '').trim();
+  if (!validateEmail(email)) {
+    alert('Por favor ingresa un correo válido de tu cuenta PayPal para autorizar el pago simulado.');
+    return;
+  }
+  const txId = `PAYID-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+  if (context === 'booking') {
+    state.booking.paypalAuthorized = true;
+    state.booking.paypalTxId = txId;
+  } else {
+    state.standalonePayment.paypalAuthorized = true;
+    state.standalonePayment.paypalTxId = txId;
+  }
+  const statusEl = document.getElementById(`${prefix}PaypalStatus`);
+  if (statusEl) {
+    statusEl.style.color = '#047857';
+    statusEl.textContent = `✓ Autorizado (${txId})`;
+  }
+}
+
+async function validateAndTokenizePayment(context) {
+  const method = context === 'booking' ? state.booking.paymentMethod : state.standalonePayment.method;
+  const prefix = context === 'booking' ? 'bk' : 'st';
+
+  if (method === 'Tarjeta') {
+    const holder = (document.getElementById(`${prefix}CardHolder`)?.value || '').trim();
+    const cardNum = (document.getElementById(`${prefix}CardNumber`)?.value || '').trim();
+    const exp = (document.getElementById(`${prefix}CardExp`)?.value || '').trim();
+    const cvv = (document.getElementById(`${prefix}CardCvv`)?.value || '').trim();
+
+    if (!holder) return { ok: false, error: 'Ingresa el nombre del titular de la tarjeta.' };
+    if (!IreneCrypto.validateLuhn(cardNum)) {
+      return { ok: false, error: 'El número de tarjeta no pasó la validación Luhn. Prueba con: 4532 1100 2200 3300.' };
+    }
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp)) {
+      return { ok: false, error: 'Ingresa una fecha de vencimiento válida en formato MM/AA (ej. 12/28).' };
+    }
+    if (!/^\d{3,4}$/.test(cvv)) {
+      return { ok: false, error: 'Ingresa un CVV válido de 3 o 4 dígitos.' };
+    }
+    const tokenized = await IreneCrypto.tokenizePaymentData('Tarjeta', { cardNumber: cardNum });
+    return { ok: true, paymentInfo: tokenized };
+  }
+
+  if (method === 'Transferencia') {
+    const speiRef = (document.getElementById(`${prefix}SpeiRefInput`)?.value || '').trim();
+    if (!speiRef || speiRef.length < 4) {
+      return { ok: false, error: 'Ingresa la clave de rastreo o referencia SPEI para continuar.' };
+    }
+    const tokenized = await IreneCrypto.tokenizePaymentData('Transferencia', { speiRef });
+    return { ok: true, paymentInfo: tokenized };
+  }
+
+  if (method === 'PayPal') {
+    const isAuth = context === 'booking' ? state.booking.paypalAuthorized : state.standalonePayment.paypalAuthorized;
+    const email = (document.getElementById(`${prefix}PaypalEmail`)?.value || '').trim();
+    if (!validateEmail(email) || !isAuth) {
+      return { ok: false, error: 'Ingresa tu correo PayPal y haz clic en "Autorizar Pago con PayPal" antes de continuar.' };
+    }
+    const tokenized = await IreneCrypto.tokenizePaymentData('PayPal', { paypalEmail: email });
+    return { ok: true, paymentInfo: tokenized };
+  }
+
+  const tokenized = await IreneCrypto.tokenizePaymentData('Fisico', {});
+  return { ok: true, paymentInfo: tokenized };
+}
+
+// ---------------- ENVÍO DE CITA + PRODUCTOS EN UN SOLO PAGO ---------------- //
 async function submitAppointment() {
   const name = document.getElementById('clientName').value.trim();
   const phone = document.getElementById('clientPhone').value.trim();
   const email = document.getElementById('clientEmail').value.trim();
   const notes = document.getElementById('bookingNotes').value.trim();
-  const staffId = parseInt(document.getElementById('bookingStaff').value) || 1;
+  const staff = getSelectedStaffObj();
 
   if (!name || !phone || !email) {
     alert('Por favor completa todos tus datos de contacto (Nombre, Teléfono y Correo).');
     return;
   }
-
   if (!validateEmail(email)) {
-    alert('Por favor ingresa un correo electrónico válido para recibir tu confirmación.');
+    alert('Por favor ingresa un correo electrónico válido para recibir tu confirmación y documento electrónico.');
+    return;
+  }
+  if (!state.booking.time || isSlotInPastForUser(state.booking.date, state.booking.time)) {
+    alert('El horario seleccionado ya no es válido. Por favor elige un horario disponible actualizado.');
+    goToStep(2);
+    return;
+  }
+
+  const paymentValidation = await validateAndTokenizePayment('booking');
+  if (!paymentValidation.ok) {
+    alert(paymentValidation.error);
     return;
   }
 
   const btnSubmit = document.getElementById('btnSubmitAppointment');
   btnSubmit.disabled = true;
-  btnSubmit.innerHTML = 'Agendando cita y preparando confirmación...';
+  btnSubmit.innerHTML = 'Procesando pago y sellando documento SHA-256...';
 
   const service = state.services.find(s => s.id === state.booking.serviceId);
-  const staffObj = state.staff.find(st => st.id === staffId);
-  const staffName = staffObj ? staffObj.name : "Estilista Asignado";
-  const folio = `IRENE-${Math.floor(100000 + Math.random() * 900000)}`;
+  const includeCartCheckbox = document.getElementById('includeCartInBooking');
+  const includeProducts = state.cart.length > 0 && (!includeCartCheckbox || includeCartCheckbox.checked);
+  const includedProducts = includeProducts ? state.cart.map(it => ({ ...it })) : [];
+  const productsTotal = includedProducts.reduce((sum, it) => sum + it.price * it.quantity, 0);
+  const totalAmount = parseFloat(service.price) + productsTotal;
 
-  const payload = {
+  const folio = `IRENE-${Math.floor(100000 + Math.random() * 900000)}`;
+  const paymentInfo = paymentValidation.paymentInfo;
+
+  // Firmar documento electrónico unificado (SHA-256 + ECDSA P-256)
+  const docPayload = {
+    tipoDocumento: 'Comprobante Electrónico de Cita y Pedido Unificado',
+    folio,
+    fechaEmision: new Date().toISOString(),
+    cliente: { nombre: name, telefono: phone, correo: email },
+    cita: {
+      servicio: service.name,
+      precioServicio: parseFloat(service.price),
+      estilistaQueAtendera: staff.name,
+      especialidadEstilista: staff.specialty,
+      fecha: state.booking.date,
+      horario: `${state.booking.time} hrs`
+    },
+    productosIncluidos: includedProducts.map(p => ({
+      nombre: p.name,
+      cantidad: p.quantity,
+      precioUnitario: p.price,
+      subtotal: p.price * p.quantity
+    })),
+    pagoUnificado: {
+      subtotalServicio: parseFloat(service.price),
+      subtotalProductos: productsTotal,
+      totalUnico: totalAmount,
+      moneda: 'MXN',
+      metodo: paymentInfo.metodo,
+      estado: paymentInfo.estadoPago,
+      tokenSeguro: paymentInfo.tokenSeguro,
+      autorizacion: paymentInfo.autorizacion,
+      mascara: paymentInfo.mascara || null
+    }
+  };
+
+  const signedDoc = await IreneCrypto.signElectronicDocument(docPayload);
+  saveSignedDocument(signedDoc);
+
+  // Enviar al backend si está disponible
+  const serverPayload = {
+    folio,
     client_name: name,
     client_phone: phone,
     client_email: email,
     service_id: state.booking.serviceId,
-    staff_id: staffId,
+    staff_id: staff.id,
     appointment_date: state.booking.date,
     appointment_time: state.booking.time,
-    notes: notes
+    notes,
+    products: includedProducts,
+    total_amount: totalAmount,
+    payment_method: paymentInfo.metodo,
+    payment_status: paymentInfo.estadoPago,
+    payment_token: paymentInfo.tokenSeguro,
+    doc_hash: signedDoc.integridad.hashSHA256,
+    doc_signature: signedDoc.integridad.firmaDigital
   };
 
+  let serverResponse = null;
   if (!isStaticHost) {
     try {
       const res = await fetch('/api/appointments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(serverPayload)
       });
       if (res.ok) {
-        const data = await res.json();
-        showAppointmentConfirmationModal(data);
-        resetBookingWizard();
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = 'Confirmar y Agendar Cita';
-        return;
+        serverResponse = await res.json();
       }
     } catch (e) {}
   }
 
-  // Flujo en GitHub Pages / Almacenamiento Local
+  // Persistir en LocalStorage para compatibilidad GitHub Pages & Verificador
   const appointments = JSON.parse(localStorage.getItem('irene_appointments') || '[]');
-  const newAppointment = {
+  appointments.unshift({
     id: Date.now(),
-    folio: folio,
+    folio: serverResponse?.appointment?.folio || folio,
     client_name: name,
     client_phone: phone,
     client_email: email,
     service_id: state.booking.serviceId,
     service_name: service.name,
-    staff_id: staffId,
-    staff_name: staffName,
+    staff_id: staff.id,
+    staff_name: `${staff.name} (${staff.specialty})`,
     appointment_date: state.booking.date,
     appointment_time: state.booking.time,
-    total_amount: service.price,
-    notes: notes,
-    status: 'Pendiente',
+    products_included: includedProducts,
+    total_amount: totalAmount,
+    payment_method: paymentInfo.metodo,
+    payment_status: paymentInfo.estadoPago,
+    doc_hash: signedDoc.integridad.hashSHA256,
+    notes,
+    status: paymentInfo.metodo.includes('Físico') ? 'Pendiente' : 'Confirmada',
     created_at: new Date().toLocaleString()
-  };
-  appointments.push(newAppointment);
+  });
   localStorage.setItem('irene_appointments', JSON.stringify(appointments));
 
-  // Generar correo simulado (Confirmación por correo del diagrama)
-  const emailHtml = generateClientEmailHtml(folio, name, service.name, staffName, state.booking.date, state.booking.time, service.price);
+  const emailHtml = generateClientEmailHtml({
+    folio: serverResponse?.appointment?.folio || folio,
+    clientName: name,
+    serviceName: service.name,
+    staffName: `${staff.name} (${staff.specialty})`,
+    date: state.booking.date,
+    time: state.booking.time,
+    products: includedProducts,
+    total: totalAmount,
+    paymentInfo,
+    signedDoc
+  });
+
   const emailLogs = JSON.parse(localStorage.getItem('irene_email_logs') || '[]');
-  emailLogs.push({
+  emailLogs.unshift({
     id: Date.now(),
     recipient: email,
-    subject: `Confirmación de Cita #${folio} - Estética Unisex Irene`,
+    subject: `Comprobante Electrónico Unificado #${folio} - Estética Unisex Irene`,
     body_html: emailHtml,
     appointment_folio: folio,
     sent_at: new Date().toLocaleString(),
@@ -573,67 +989,258 @@ async function submitAppointment() {
   });
   localStorage.setItem('irene_email_logs', JSON.stringify(emailLogs));
 
+  // Si los productos del carrito se pagaron junto con la cita, limpiar carrito
+  if (includeProducts) {
+    state.cart = [];
+    saveCartToStorage();
+    updateCartUI();
+  }
+
+  const prodWaText = includedProducts.length
+    ? `\nProductos incluidos:\n${includedProducts.map(p => `- ${p.name} x${p.quantity}`).join('\n')}`
+    : '';
   const waMsg = encodeURIComponent(
-    `¡Hola Estética Irene! Acabo de agendar una cita en línea.\n` +
+    `¡Hola Estética Irene! Acabo de confirmar mi cita y pago unificado.\n` +
     `Folio: #${folio}\nCliente: ${name}\nServicio: ${service.name}\n` +
-    `Fecha: ${state.booking.date} a las ${state.booking.time} hrs\n` +
-    `Monto por pagar: $${formatMoney(service.price)} MXN`
+    `Estilista que atiende: ${staff.name}\n` +
+    `Fecha: ${state.booking.date} a las ${state.booking.time} hrs${prodWaText}\n` +
+    `Método de pago: ${paymentInfo.metodo} (${paymentInfo.estadoPago})\n` +
+    `Total Único: $${formatMoney(totalAmount)} MXN\n` +
+    `Hash SHA-256: ${signedDoc.integridad.hashSHA256.slice(0, 20)}...`
   );
 
   showAppointmentConfirmationModal({
+    headline: '¡Cita y Pago Unificado Registrados!',
     appointment: {
-      folio: folio,
+      folio: serverResponse?.appointment?.folio || folio,
       client_name: name,
       service_name: service.name,
-      staff_name: staffName,
+      staff_name: `${staff.name} — ${staff.specialty}`,
       date: state.booking.date,
       time: state.booking.time,
-      total_amount: service.price,
-      client_email: email
+      products: includedProducts,
+      total_amount: totalAmount,
+      client_email: email,
+      payment_method: `${paymentInfo.metodo} | ${paymentInfo.estadoPago}`
     },
+    signedDoc,
     email_preview: { body_html: emailHtml },
     whatsapp_url: `https://api.whatsapp.com/send?phone=525512345678&text=${waMsg}`
   });
 
   resetBookingWizard();
   btnSubmit.disabled = false;
-  btnSubmit.innerHTML = 'Confirmar y Agendar Cita';
+  btnSubmit.innerHTML = `
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    Confirmar Cita y Procesar Pago Único
+  `;
 }
 
-function generateClientEmailHtml(folio, clientName, serviceName, staffName, date, time, total) {
+// ---------------- PAGO INDEPENDIENTE DE PRODUCTOS (DESDE COTIZADOR) ---------------- //
+function openStandalonePaymentModal() {
+  if (state.cart.length === 0) {
+    alert('Tu lista de cotización está vacía. Agrega productos desde el Catálogo.');
+    return;
+  }
+  const total = getCartSubtotal();
+  const count = state.cart.reduce((s, i) => s + i.quantity, 0);
+  document.getElementById('standaloneTotalAmount').textContent = `$${formatMoney(total)} MXN`;
+  document.getElementById('standaloneItemsSummary').textContent = `${count} artículo(s): ` + state.cart.map(i => `${i.name} (x${i.quantity})`).join(', ');
+  renderPaymentDetailsPanel('standalone');
+  document.getElementById('standalonePaymentModal').classList.add('active');
+}
+
+function closeStandalonePaymentModal() {
+  document.getElementById('standalonePaymentModal').classList.remove('active');
+}
+
+async function submitStandaloneOrder() {
+  const name = document.getElementById('standaloneClientName').value.trim();
+  const phone = document.getElementById('standaloneClientPhone').value.trim();
+  const email = document.getElementById('standaloneClientEmail').value.trim();
+
+  if (!name || !phone || !email) {
+    alert('Completa nombre, teléfono y correo para emitir tu comprobante electrónico.');
+    return;
+  }
+  if (!validateEmail(email)) {
+    alert('Ingresa un correo electrónico válido.');
+    return;
+  }
+
+  const paymentValidation = await validateAndTokenizePayment('standalone');
+  if (!paymentValidation.ok) {
+    alert(paymentValidation.error);
+    return;
+  }
+
+  const paymentInfo = paymentValidation.paymentInfo;
+  const items = state.cart.map(it => ({ ...it }));
+  const total = getCartSubtotal();
+  const folio = `PED-${Math.floor(100000 + Math.random() * 900000)}`;
+
+  const docPayload = {
+    tipoDocumento: 'Recibo Electrónico de Pago de Productos / Servicios',
+    folio,
+    fechaEmision: new Date().toISOString(),
+    cliente: { nombre: name, telefono: phone, correo: email },
+    productosIncluidos: items.map(p => ({
+      nombre: p.name,
+      cantidad: p.quantity,
+      precioUnitario: p.price,
+      subtotal: p.price * p.quantity
+    })),
+    pagoUnificado: {
+      totalUnico: total,
+      moneda: 'MXN',
+      metodo: paymentInfo.metodo,
+      estado: paymentInfo.estadoPago,
+      tokenSeguro: paymentInfo.tokenSeguro,
+      autorizacion: paymentInfo.autorizacion
+    }
+  };
+
+  const signedDoc = await IreneCrypto.signElectronicDocument(docPayload);
+  saveSignedDocument(signedDoc);
+
+  const emailHtml = generateClientEmailHtml({
+    folio,
+    clientName: name,
+    serviceName: 'Pedido Único de Catálogo',
+    staffName: 'Atención en Mostrador — Estética Irene',
+    date: getLocalTodayYYYYMMDD(),
+    time: 'Entrega / Recolección en Sucursal',
+    products: items,
+    total,
+    paymentInfo,
+    signedDoc
+  });
+
+  const emailLogs = JSON.parse(localStorage.getItem('irene_email_logs') || '[]');
+  emailLogs.unshift({
+    id: Date.now(),
+    recipient: email,
+    subject: `Recibo Electrónico #${folio} - Estética Unisex Irene`,
+    body_html: emailHtml,
+    appointment_folio: folio,
+    sent_at: new Date().toLocaleString(),
+    status: 'Entregado con éxito'
+  });
+  localStorage.setItem('irene_email_logs', JSON.stringify(emailLogs));
+
+  const quotes = JSON.parse(localStorage.getItem('irene_quotes') || '[]');
+  quotes.unshift({
+    id: Date.now(),
+    folio,
+    client_name: name,
+    client_phone: phone,
+    client_email: email,
+    items,
+    total_amount: total,
+    payment_method: paymentInfo.metodo,
+    payment_status: paymentInfo.estadoPago,
+    doc_hash: signedDoc.integridad.hashSHA256,
+    created_at: new Date().toLocaleString()
+  });
+  localStorage.setItem('irene_quotes', JSON.stringify(quotes));
+
+  state.cart = [];
+  saveCartToStorage();
+  updateCartUI();
+  closeStandalonePaymentModal();
+
+  const waMsg = encodeURIComponent(
+    `¡Hola Estética Irene! Realicé el pago único de mis productos.\nFolio: #${folio}\nCliente: ${name}\nMétodo: ${paymentInfo.metodo}\nTotal: $${formatMoney(total)} MXN`
+  );
+
+  showAppointmentConfirmationModal({
+    headline: '¡Pedido y Comprobante Firmado Emitidos!',
+    appointment: {
+      folio,
+      client_name: name,
+      service_name: 'Pedido Único de Productos',
+      staff_name: 'Entrega en Sucursal Estética Irene',
+      date: getLocalTodayYYYYMMDD(),
+      time: 'Horario de tienda',
+      products: items,
+      total_amount: total,
+      client_email: email,
+      payment_method: `${paymentInfo.metodo} | ${paymentInfo.estadoPago}`
+    },
+    signedDoc,
+    email_preview: { body_html: emailHtml },
+    whatsapp_url: `https://api.whatsapp.com/send?phone=525512345678&text=${waMsg}`
+  });
+}
+
+function generateClientEmailHtml({ folio, clientName, serviceName, staffName, date, time, products, total, paymentInfo, signedDoc }) {
+  const productsRows = (products && products.length > 0)
+    ? `<tr><td style="padding: 8px; color: #64748b; border-bottom: 1px solid #e2e8f0;">Productos:</td><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #e2e8f0;">${products.map(p => `${escapeHtml(p.name)} (x${p.quantity})`).join(', ')}</td></tr>`
+    : '';
+
   return `
-    <div style="font-family: sans-serif; background: #fff; border-radius: 10px; padding: 25px; border-top: 5px solid #0d9488;">
-      <div style="background: linear-gradient(135deg, #0f766e, #14b8a6); color: white; padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 20px;">
-        <h2 style="margin: 0; font-size: 20px;">Estética Unisex Irene</h2>
-        <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.9;">Comprobante Oficial de Cita Agendada</p>
+    <div style="font-family: sans-serif; background: #fff; border-radius: 10px; padding: 22px; border-top: 5px solid #0d9488;">
+      <div style="background: linear-gradient(135deg, #0f766e, #14b8a6); color: white; padding: 18px; border-radius: 8px; text-align: center; margin-bottom: 16px;">
+        <h2 style="margin: 0; font-size: 19px;">Estética Unisex Irene</h2>
+        <p style="margin: 4px 0 0; font-size: 12.5px; opacity: 0.9;">Comprobante Electrónico Oficial (Pago Unificado)</p>
       </div>
-      <p>Hola <strong>${clientName}</strong>,</p>
-      <p>Tu cita ha sido registrada con éxito. A continuación encuentras el aviso de monto por pagar:</p>
-      <div style="text-align: center; margin: 15px 0;">
-        <span style="background: #f0fdfa; color: #0f766e; font-weight: bold; padding: 6px 14px; border-radius: 6px; border: 1px solid #ccfbf1;">Folio: #${folio}</span>
+      <p>Hola <strong>${escapeHtml(clientName)}</strong>,</p>
+      <p>Tu operación ha sido registrada con éxito. Este comprobante está protegido mediante hash SHA-256 y firma digital ECDSA:</p>
+      <div style="text-align: center; margin: 14px 0;">
+        <span style="background: #f0fdfa; color: #0f766e; font-weight: bold; padding: 6px 14px; border-radius: 6px; border: 1px solid #ccfbf1;">Folio: #${escapeHtml(folio)}</span>
       </div>
-      <table style="width: 100%; font-size: 13.5px; border-collapse: collapse; margin-bottom: 15px;">
-        <tr><td style="padding: 8px; color: #64748b; border-bottom: 1px solid #e2e8f0;">Servicio:</td><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #e2e8f0;">${serviceName}</td></tr>
-        <tr><td style="padding: 8px; color: #64748b; border-bottom: 1px solid #e2e8f0;">Especialista:</td><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #e2e8f0;">${staffName}</td></tr>
-        <tr><td style="padding: 8px; color: #64748b; border-bottom: 1px solid #e2e8f0;">Fecha y Hora:</td><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #e2e8f0;">${date} a las ${time} hrs</td></tr>
+      <table style="width: 100%; font-size: 13px; border-collapse: collapse; margin-bottom: 14px;">
+        <tr><td style="padding: 8px; color: #64748b; border-bottom: 1px solid #e2e8f0;">Servicio / Concepto:</td><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #e2e8f0;">${escapeHtml(serviceName)}</td></tr>
+        <tr><td style="padding: 8px; color: #64748b; border-bottom: 1px solid #e2e8f0;">Estilista que atenderá:</td><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #e2e8f0;">${escapeHtml(staffName)}</td></tr>
+        <tr><td style="padding: 8px; color: #64748b; border-bottom: 1px solid #e2e8f0;">Fecha y Hora:</td><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #e2e8f0;">${escapeHtml(date)} &bull; ${escapeHtml(time)}</td></tr>
+        ${productsRows}
+        <tr><td style="padding: 8px; color: #64748b; border-bottom: 1px solid #e2e8f0;">Método de Pago:</td><td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #e2e8f0;">${escapeHtml(paymentInfo.metodo)} (${escapeHtml(paymentInfo.estadoPago)})</td></tr>
       </table>
-      <div style="background: #f8fafc; border: 1px dashed #0d9488; padding: 12px; border-radius: 6px; text-align: right;">
-        Aviso de monto por pagar al llegar: <strong style="color: #0f766e; font-size: 18px;">$${formatMoney(total)} MXN</strong>
+      <div style="background: #f8fafc; border: 1px dashed #0d9488; padding: 12px; border-radius: 6px; text-align: right; margin-bottom: 12px;">
+        Total Único: <strong style="color: #0f766e; font-size: 18px;">$${formatMoney(total)} MXN</strong>
       </div>
-      <p style="font-size: 12px; color: #94a3b8; margin-top: 15px;">Por favor llega 5-10 minutos antes. Para dudas o cambios, contáctanos por WhatsApp.</p>
+      <div style="background: #0f172a; color: #5eead4; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 11px; word-break: break-all;">
+        SHA-256: ${signedDoc.integridad.hashSHA256}
+      </div>
+      <p style="font-size: 11px; color: #78350f; margin-top: 10px;">
+        * Documento de prueba. La verificación mediante hash no sustituye una certificación formal y no posee validez fiscal.
+      </p>
     </div>
   `;
 }
 
 function showAppointmentConfirmationModal(data) {
   const apt = data.appointment;
+  state.latestSignedDoc = data.signedDoc || null;
+
+  document.getElementById('modalConfirmedHeadline').textContent = data.headline || '¡Cita Registrada Exitosamente!';
   document.getElementById('confirmedFolio').textContent = `#${apt.folio}`;
   document.getElementById('confirmedClientName').textContent = apt.client_name;
   document.getElementById('confirmedService').textContent = apt.service_name;
   document.getElementById('confirmedStaff').textContent = apt.staff_name;
-  document.getElementById('confirmedDateTime').textContent = `${apt.date} a las ${apt.time} hrs`;
+  document.getElementById('confirmedDateTime').textContent = `${apt.date} • ${apt.time}`;
+  document.getElementById('confirmedPaymentMethod').textContent = apt.payment_method || 'Pago en Físico';
   document.getElementById('confirmedAmount').textContent = `$${formatMoney(apt.total_amount)} MXN`;
   document.getElementById('confirmedEmailNotice').textContent = apt.client_email;
+
+  const prodRow = document.getElementById('confirmedProductsRow');
+  const prodList = document.getElementById('confirmedProductsList');
+  if (prodRow && prodList) {
+    if (apt.products && apt.products.length > 0) {
+      prodRow.style.display = 'flex';
+      prodList.textContent = apt.products.map(p => `${p.name} (x${p.quantity})`).join(', ');
+    } else {
+      prodRow.style.display = 'none';
+    }
+  }
+
+  if (data.signedDoc) {
+    document.getElementById('confirmedDocHash').textContent = data.signedDoc.integridad.hashSHA256;
+    document.getElementById('confirmedDocSignature').textContent = data.signedDoc.integridad.firmaDigital;
+  }
+
+  const fiscalPreview = document.getElementById('simulatedFiscalNotePreview');
+  if (fiscalPreview) fiscalPreview.style.display = 'none';
 
   const emailWrapper = document.getElementById('emailPreviewContainer');
   if (emailWrapper && data.email_preview) {
@@ -660,7 +1267,16 @@ function resetBookingWizard() {
   document.getElementById('clientPhone').value = '';
   document.getElementById('clientEmail').value = '';
   document.getElementById('bookingNotes').value = '';
-  state.booking = { serviceId: null, staffId: null, date: null, time: null, servicePrice: 0 };
+  state.booking = {
+    serviceId: null,
+    staffId: getSelectedStaffObj().id,
+    date: getLocalTodayYYYYMMDD(),
+    time: null,
+    servicePrice: 0,
+    paymentMethod: 'Tarjeta',
+    paypalAuthorized: false,
+    paypalTxId: ''
+  };
   const previewBox = document.getElementById('serviceSummaryPreview');
   if (previewBox) previewBox.style.display = 'none';
   goToStep(1);
@@ -677,7 +1293,10 @@ function addToQuote(type, id, name, price, category) {
 
   saveCartToStorage();
   updateCartUI();
-  showQuickToast(`Agregado a la cotización: ${name}`);
+  showQuickToast(
+    `✓ "${name}" se guardó en tu Cotización (botón "Cotización" arriba y sección "Cotizador" abajo).`,
+    () => scrollToSection('cotizador')
+  );
 }
 
 function updateQuoteItemQuantity(index, newQty) {
@@ -689,13 +1308,18 @@ function updateQuoteItemQuantity(index, newQty) {
 }
 
 function removeQuoteItem(index) {
+  const removed = state.cart[index];
   state.cart.splice(index, 1);
   saveCartToStorage();
   updateCartUI();
+  if (removed) {
+    showQuickToast(`Se quitó "${removed.name}" de tu lista de cotización.`);
+  }
 }
 
 function clearCart() {
-  if (confirm('¿Deseas vaciar la lista de cotización?')) {
+  if (state.cart.length === 0) return;
+  if (confirm('¿Deseas quitar todos los productos de tu lista de cotización?')) {
     state.cart = [];
     saveCartToStorage();
     updateCartUI();
@@ -707,11 +1331,31 @@ function updateCartUI() {
   const totalCount = state.cart.reduce((sum, item) => sum + item.quantity, 0);
   if (badge) badge.textContent = totalCount;
 
+  // Banner informativo en el Catálogo
+  const catBanner = document.getElementById('catalogQuoteBanner');
+  const bannerCount = document.getElementById('bannerCartCount');
+  if (catBanner && bannerCount) {
+    if (totalCount > 0) {
+      catBanner.style.display = 'flex';
+      bannerCount.textContent = totalCount;
+    } else {
+      catBanner.style.display = 'none';
+    }
+  }
+
+  // Actualizar también el desglose unificado si el usuario está en Agendar Cita
+  updateAmountPreview();
+
   const emptyNotice = document.getElementById('quoteEmptyNotice');
   const tableWrapper = document.getElementById('quoteTableWrapper');
   const tbody = document.getElementById('quoteItemsTableBody');
+  const clearTopBtn = document.getElementById('btnClearCartTop');
 
   if (!emptyNotice || !tableWrapper || !tbody) return;
+
+  if (clearTopBtn) {
+    clearTopBtn.style.display = state.cart.length > 0 ? 'inline-flex' : 'none';
+  }
 
   if (state.cart.length === 0) {
     emptyNotice.style.display = 'block';
@@ -728,15 +1372,18 @@ function updateCartUI() {
     subtotal += itemTotal;
     return `
       <tr>
-        <td><strong>${escapeHtml(item.name)}</strong></td>
-        <td><span style="font-size: 12px; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">${escapeHtml(item.category)}</span></td>
-        <td>$${formatMoney(item.price)}</td>
-        <td>
-          <input type="number" min="1" max="99" value="${item.quantity}" style="width: 60px; padding: 4px; border: 1px solid var(--border); border-radius: 4px;" onchange="updateQuoteItemQuantity(${idx}, this.value)">
+        <td data-label="Elemento"><strong>${escapeHtml(item.name)}</strong></td>
+        <td data-label="Categoría"><span style="font-size: 12px; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">${escapeHtml(item.category)}</span></td>
+        <td data-label="Precio Unit.">$${formatMoney(item.price)}</td>
+        <td data-label="Cantidad">
+          <input type="number" min="1" max="99" value="${item.quantity}" style="width: 65px; padding: 6px; border: 1px solid var(--border); border-radius: 6px;" onchange="updateQuoteItemQuantity(${idx}, this.value)">
         </td>
-        <td><strong>$${formatMoney(itemTotal)}</strong></td>
-        <td>
-          <button style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 16px;" onclick="removeQuoteItem(${idx})" title="Eliminar">&times;</button>
+        <td data-label="Subtotal"><strong>$${formatMoney(itemTotal)}</strong></td>
+        <td data-label="Quitar">
+          <button type="button" class="btn-remove-item" onclick="removeQuoteItem(${idx})" title="Quitar producto de la cotización">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            Quitar
+          </button>
         </td>
       </tr>
     `;
@@ -758,7 +1405,7 @@ function generateAndSendQuoteWhatsApp() {
   }
 
   const clientName = prompt('Ingresa tu nombre para personalizar la cotización:') || 'Cliente';
-  const totalAmount = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const totalAmount = getCartSubtotal();
   const itemsText = state.cart.map(it => `• ${it.name} (x${it.quantity}) - $${formatMoney(it.price * it.quantity)}`).join('\n');
 
   const message = `¡Hola Estética Irene! Quisiera cotizar los siguientes productos y servicios:\n\n${itemsText}\n\n*Total Cotizado Estimado:* $${formatMoney(totalAmount)} MXN\nCliente: ${clientName}\n\n¿Tienen disponibilidad y existencias? ¡Gracias!`;
@@ -774,22 +1421,34 @@ async function saveQuoteToServer() {
 
   const name = prompt('Nombre completo para registrar la cotización:') || 'Cliente Anónimo';
   const phone = prompt('Teléfono o WhatsApp:') || '';
-  const totalAmount = state.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  const folio = `COT-${Math.floor(1000 + Math.random() * 9000)}`;
+  const totalAmount = getCartSubtotal();
+  const folio = `COT-${Math.floor(10000 + Math.random() * 90000)}`;
+
+  const signedQuote = await IreneCrypto.signElectronicDocument({
+    tipoDocumento: 'Cotización Electrónica Formalizada',
+    folio,
+    fechaEmision: new Date().toISOString(),
+    cliente: { nombre: name, telefono: phone },
+    articulos: state.cart.map(i => ({ nombre: i.name, cantidad: i.quantity, precio: i.price, subtotal: i.price * i.quantity })),
+    totalEstimado: totalAmount,
+    moneda: 'MXN'
+  });
+  saveSignedDocument(signedQuote);
 
   const quotes = JSON.parse(localStorage.getItem('irene_quotes') || '[]');
-  quotes.push({
+  quotes.unshift({
     id: Date.now(),
-    folio: folio,
+    folio,
     client_name: name,
     client_phone: phone,
     items: state.cart,
     total_amount: totalAmount,
+    doc_hash: signedQuote.integridad.hashSHA256,
     created_at: new Date().toLocaleString()
   });
   localStorage.setItem('irene_quotes', JSON.stringify(quotes));
 
-  alert(`Cotización guardada con el Folio: #${folio}. Total: $${formatMoney(totalAmount)} MXN.`);
+  alert(`Cotización firmada guardada con el Folio: #${folio}.\nTotal: $${formatMoney(totalAmount)} MXN.\nHash SHA-256: ${signedQuote.integridad.hashSHA256.slice(0, 24)}...\nPuedes verificar su integridad en la sección "Seguridad y Docs".`);
 }
 
 function saveCartToStorage() {
@@ -806,6 +1465,224 @@ function loadCartFromStorage() {
       updateCartUI();
     }
   } catch (e) {}
+}
+
+// ---------------- SEGURIDAD, DOCUMENTOS ELECTRÓNICOS Y VERIFICADOR ---------------- //
+function renderSecurityCatalogInfo() {
+  const docsContainer = document.getElementById('electronicDocsList');
+  if (docsContainer) {
+    docsContainer.innerHTML = IreneCrypto.ELECTRONIC_DOCS_CATALOG.map(d => `
+      <div class="doc-item ${d.fiscal ? 'fiscal-sim' : ''}">
+        <strong style="display:block; color:var(--dark); margin-bottom:2px;">${escapeHtml(d.tipo)}</strong>
+        <span style="color:#475569;">${escapeHtml(d.uso)}</span>
+        ${d.leyenda ? `<div style="margin-top:5px; font-weight:700; color:#b45309; font-size:12px;">⚠️ ${escapeHtml(d.leyenda)}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  const certsContainer = document.getElementById('certificationMechanismsList');
+  if (certsContainer) {
+    certsContainer.innerHTML = IreneCrypto.CERTIFICATION_MECHANISMS.map(c => `
+      <div class="doc-item">
+        <strong style="display:block; color:#0f766e; margin-bottom:2px;">${escapeHtml(c.nombre)}</strong>
+        <span style="color:#475569;">${escapeHtml(c.alcance)}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function saveSignedDocument(signedDoc) {
+  const docs = JSON.parse(localStorage.getItem('irene_signed_docs') || '[]');
+  docs.unshift(signedDoc);
+  if (docs.length > 30) docs.length = 30;
+  localStorage.setItem('irene_signed_docs', JSON.stringify(docs));
+  state.latestSignedDoc = signedDoc;
+  refreshVerifierDocList();
+}
+
+async function ensureSampleSignedDocForTesting() {
+  const docs = JSON.parse(localStorage.getItem('irene_signed_docs') || '[]');
+  if (docs.length === 0) {
+    const sample = await IreneCrypto.signElectronicDocument({
+      tipoDocumento: 'Comprobante Electrónico de Cita y Pedido Unificado (Ejemplo)',
+      folio: 'IRENE-DEMO-001',
+      fechaEmision: '2026-12-05T12:00:00.000Z',
+      cliente: { nombre: 'Cliente de Prueba', telefono: '5512345678', correo: 'prueba@esteticairene.mx' },
+      cita: {
+        servicio: 'Corte de Cabello Dama (Lavado y Peinado Express)',
+        precioServicio: 280.00,
+        estilistaQueAtendera: 'Irene Mendoza',
+        fecha: '2026-12-06',
+        horario: '11:00 hrs'
+      },
+      productosIncluidos: [
+        { nombre: 'Aceite de Argán Puro Reestructurante 100ml', cantidad: 1, precioUnitario: 390.00, subtotal: 390.00 }
+      ],
+      pagoUnificado: {
+        totalUnico: 670.00,
+        moneda: 'MXN',
+        metodo: 'PayPal (Pago Electrónico)',
+        estado: 'Pagado vía PayPal (Sandbox Simulado)'
+      }
+    });
+    saveSignedDocument(sample);
+  }
+}
+
+function refreshVerifierDocList() {
+  const select = document.getElementById('verifierDocSelect');
+  if (!select) return;
+  const docs = JSON.parse(localStorage.getItem('irene_signed_docs') || '[]');
+  if (docs.length === 0) return;
+
+  select.innerHTML = docs.map((d, idx) => `
+    <option value="${idx}">#${escapeHtml(d.documento.folio)} — ${escapeHtml(d.documento.tipoDocumento)} ($${formatMoney(d.documento.pagoUnificado?.totalUnico || d.documento.totalEstimado || d.documento.total || 0)} MXN)</option>
+  `).join('');
+
+  loadDocumentIntoVerifier(0);
+}
+
+let activeVerifierOriginalDoc = null;
+
+function loadDocumentIntoVerifier(index) {
+  const docs = JSON.parse(localStorage.getItem('irene_signed_docs') || '[]');
+  const docObj = docs[parseInt(index) || 0];
+  if (!docObj) return;
+
+  activeVerifierOriginalDoc = docObj;
+  document.getElementById('verifierJsonInput').value = JSON.stringify(docObj.documento, null, 2);
+  document.getElementById('verifierExpectedHash').textContent = docObj.integridad.hashSHA256;
+  document.getElementById('verifierSignatureBox').textContent = docObj.integridad.firmaDigital;
+  const resBox = document.getElementById('verificationResultBox');
+  if (resBox) {
+    resBox.className = 'verification-result';
+    resBox.style.display = 'none';
+  }
+}
+
+async function runIntegrityVerification() {
+  if (!activeVerifierOriginalDoc) {
+    alert('No hay documento seleccionado para verificar.');
+    return;
+  }
+
+  const resBox = document.getElementById('verificationResultBox');
+  let parsedDoc;
+  try {
+    parsedDoc = JSON.parse(document.getElementById('verifierJsonInput').value);
+  } catch (e) {
+    resBox.className = 'verification-result invalid';
+    resBox.style.display = 'block';
+    resBox.innerHTML = '<strong>✗ Error de formato JSON:</strong> El contenido fue editado rompiendo la sintaxis JSON válida.';
+    return;
+  }
+
+  const check = await IreneCrypto.verifyElectronicDocument({
+    documento: parsedDoc,
+    integridad: activeVerifierOriginalDoc.integridad
+  });
+
+  resBox.style.display = 'block';
+  if (check.valid) {
+    resBox.className = 'verification-result valid';
+    resBox.innerHTML = `
+      <strong>✓ VERIFICACIÓN EXITOSA: DOCUMENTO ÍNTEGRO Y FIRMA DIGITAL VÁLIDA</strong><br>
+      <span>${escapeHtml(check.reason)}</span><br>
+      <small style="display:block; margin-top:6px;">Hash recalculado SHA-256: <code>${check.recalculatedHash}</code></small>
+      <small style="display:block; margin-top:4px;"><em>Nota: La verificación mediante hash confirma integridad técnica, pero no sustituye una certificación formal ante autoridad.</em></small>
+    `;
+  } else {
+    resBox.className = 'verification-result invalid';
+    resBox.innerHTML = `
+      <strong>✗ ALERTA DE INTEGRIDAD: DOCUMENTO ALTERADO O FIRMA INVÁLIDA</strong><br>
+      <span>${escapeHtml(check.reason)}</span><br>
+      <small style="display:block; margin-top:6px;">Hash esperado: <code>${check.expectedHash}</code></small>
+      <small style="display:block; margin-top:4px;">Hash recalculado: <code>${check.recalculatedHash}</code></small>
+    `;
+  }
+}
+
+function simulateDocumentTampering() {
+  const textarea = document.getElementById('verifierJsonInput');
+  if (!textarea || !textarea.value) return;
+  try {
+    const obj = JSON.parse(textarea.value);
+    if (obj.pagoUnificado && typeof obj.pagoUnificado.totalUnico === 'number') {
+      obj.pagoUnificado.totalUnico = 1.00;
+    } else if (typeof obj.totalEstimado === 'number') {
+      obj.totalEstimado = 1.00;
+    } else {
+      obj.alteracionSimulada = 'MONTO_MODIFICADO_NO_AUTORIZADO';
+    }
+    textarea.value = JSON.stringify(obj, null, 2);
+    runIntegrityVerification();
+  } catch (e) {
+    textarea.value = textarea.value + ' ';
+    runIntegrityVerification();
+  }
+}
+
+function restoreOriginalDocumentToVerifier() {
+  const select = document.getElementById('verifierDocSelect');
+  loadDocumentIntoVerifier(select ? select.value : 0);
+  runIntegrityVerification();
+}
+
+async function generateSimulatedFiscalNoteForLatest() {
+  if (!state.latestSignedDoc) return;
+  const orig = state.latestSignedDoc.documento;
+  const total = orig.pagoUnificado ? orig.pagoUnificado.totalUnico : 0;
+  const subtotalSinIva = +(total / 1.16).toFixed(2);
+  const iva = +(total - subtotalSinIva).toFixed(2);
+
+  const fiscalSim = await IreneCrypto.signElectronicDocument({
+    tipoDocumento: 'Nota / Pre-Factura Electrónica Simulada (CFDI 4.0 de Prueba)',
+    esDocumentoFiscalSimulado: true,
+    leyendaObligatoria: 'DOCUMENTO FISCAL SIMULADO PARA PRUEBAS — SIN VALIDEZ FISCAL',
+    folioOperacionOrigen: orig.folio,
+    folioFiscalSimuladoUUID: `SIM-${Math.random().toString(16).slice(2, 10).toUpperCase()}-4000-IRENE`,
+    emisorRFC: 'XAXX010101000 (Simulado)',
+    receptorNombre: orig.cliente?.nombre || 'Público en General',
+    subtotalSinIVA: subtotalSinIva,
+    iva16Porciento: iva,
+    total,
+    moneda: 'MXN'
+  });
+
+  saveSignedDocument(fiscalSim);
+
+  const preview = document.getElementById('simulatedFiscalNotePreview');
+  if (preview) {
+    preview.style.display = 'block';
+    preview.innerHTML = `
+      <div style="font-weight: 800; color: #b45309; margin-bottom: 6px;">⚠️ DOCUMENTO FISCAL SIMULADO — SIN VALIDEZ FISCAL</div>
+      <div><strong>Folio Simulado:</strong> ${escapeHtml(fiscalSim.documento.folioFiscalSimuladoUUID)}</div>
+      <div><strong>Receptor:</strong> ${escapeHtml(fiscalSim.documento.receptorNombre)} | <strong>Subtotal:</strong> $${formatMoney(subtotalSinIva)} | <strong>IVA (16%):</strong> $${formatMoney(iva)} | <strong>Total:</strong> $${formatMoney(total)} MXN</div>
+      <div style="margin-top: 6px; font-family: monospace; font-size: 11px; word-break: break-all;"><strong>Hash SHA-256:</strong> ${fiscalSim.integridad.hashSHA256}</div>
+      <div style="margin-top: 4px; font-size: 11px; color: #78350f;">La verificación mediante hash no sustituye una certificación formal ante el SAT o un PAC autorizado.</div>
+    `;
+  }
+}
+
+function downloadLatestSignedDocument() {
+  if (!state.latestSignedDoc) return;
+  const blob = new Blob([JSON.stringify(state.latestSignedDoc, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `documento-firmado-${state.latestSignedDoc.documento.folio || 'irene'}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function inspectLatestDocInVerifier() {
+  closeSuccessModal();
+  refreshVerifierDocList();
+  loadDocumentIntoVerifier(0);
+  scrollToSection('seguridad-documentos');
+  runIntegrityVerification();
 }
 
 // ---------------- AVISOS CONTINUOS ---------------- //
@@ -876,38 +1753,62 @@ function validateEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function showQuickToast(msg) {
+function showQuickToast(msg, onCtaClick = null) {
+  if (state.activeToastEl) {
+    state.activeToastEl.remove();
+    state.activeToastEl = null;
+  }
+
   const toast = document.createElement('div');
-  toast.style.position = 'fixed';
-  toast.style.bottom = '20px';
-  toast.style.right = '20px';
-  toast.style.backgroundColor = '#0f172a';
-  toast.style.color = '#ffffff';
-  toast.style.padding = '12px 20px';
-  toast.style.borderRadius = '8px';
-  toast.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
-  toast.style.fontSize = '14px';
-  toast.style.zIndex = '9999';
-  toast.style.transition = 'all 0.3s ease';
-  toast.textContent = msg;
+  toast.className = 'irene-toast';
+
+  const textDiv = document.createElement('div');
+  textDiv.style.fontSize = '13.5px';
+  textDiv.style.lineHeight = '1.4';
+  textDiv.textContent = msg;
+  toast.appendChild(textDiv);
+
+  if (onCtaClick) {
+    const actions = document.createElement('div');
+    actions.className = 'irene-toast-actions';
+
+    const goBtn = document.createElement('button');
+    goBtn.type = 'button';
+    goBtn.className = 'btn btn-primary btn-sm';
+    goBtn.textContent = 'Ir a Cotizador / Pagar →';
+    goBtn.onclick = () => {
+      onCtaClick();
+      toast.remove();
+    };
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn btn-secondary btn-sm';
+    closeBtn.textContent = 'Seguir aquí';
+    closeBtn.onclick = () => toast.remove();
+
+    actions.appendChild(goBtn);
+    actions.appendChild(closeBtn);
+    toast.appendChild(actions);
+  }
 
   document.body.appendChild(toast);
+  state.activeToastEl = toast;
+
   setTimeout(() => {
-    toast.style.opacity = '0';
-    setTimeout(() => toast.remove(), 300);
-  }, 2500);
+    if (toast.parentNode) {
+      toast.style.opacity = '0';
+      setTimeout(() => toast.remove(), 300);
+    }
+  }, onCtaClick ? 5500 : 2800);
 }
 
 // ---------------- MENÚ MÓVIL ---------------- //
 function toggleMobileNav() {
   const navLinks = document.getElementById('mainNavLinks');
   const toggleBtn = document.getElementById('mobileMenuToggle');
-  if (navLinks) {
-    navLinks.classList.toggle('mobile-open');
-  }
-  if (toggleBtn) {
-    toggleBtn.classList.toggle('open');
-  }
+  if (navLinks) navLinks.classList.toggle('mobile-open');
+  if (toggleBtn) toggleBtn.classList.toggle('open');
 }
 
 function closeMobileMenu() {

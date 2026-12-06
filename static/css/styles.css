@@ -554,7 +554,7 @@ img, video, iframe {
 /* ================= PRODUCT CARDS GRID ================= */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 24px;
 }
 
@@ -671,7 +671,7 @@ img, video, iframe {
 /* ================= SERVICIOS GRID ================= */
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -954,7 +954,7 @@ img, video, iframe {
 /* ================= AVISOS CONTINUOS ================= */
 .announcements-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -1131,7 +1131,7 @@ img, video, iframe {
 
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
   gap: 20px;
   margin-bottom: 30px;
 }
@@ -1224,6 +1224,316 @@ img, video, iframe {
 .status-badge.Completada { background: #dbeafe; color: #1e40af; }
 .status-badge.Cancelada { background: #fee2e2; color: #b91c1c; }
 
+/* ================= BOTÓN QUITAR EN COTIZACIÓN & BANNER UBICACIÓN ================= */
+.btn-remove-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  color: #dc2626;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.btn-remove-item:hover {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.quote-location-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: linear-gradient(135deg, #f0fdfa, #ecfeff);
+  border: 1px solid #99f6e4;
+  border-left: 5px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.quote-location-banner .info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--dark);
+}
+
+.irene-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  border-left: 4px solid #2dd4bf;
+  z-index: 9999;
+  max-width: 380px;
+  width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeIn 0.25s ease;
+}
+
+.irene-toast-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ================= PAGO UNIFICADO & MÉTODOS ELECTRÓNICOS ================= */
+.unified-checkout-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.unified-checkout-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.breakdown-row.highlight-stylist {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+}
+
+.payment-methods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px;
+  margin: 14px 0 18px;
+}
+
+.payment-method-card {
+  background: #ffffff;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 12px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.payment-method-card:hover {
+  border-color: var(--primary);
+  background: #f0fdfa;
+}
+
+.payment-method-card.selected {
+  border-color: var(--primary);
+  background: #f0fdfa;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+}
+
+.payment-method-card .pm-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.payment-method-card .pm-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.payment-details-panel {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.payment-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.paypal-btn-sim {
+  background: #0070ba;
+  color: #ffffff;
+  border: none;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: var(--transition);
+}
+
+.paypal-btn-sim:hover {
+  background: #005ea6;
+}
+
+.spei-box {
+  background: #f8fafc;
+  border: 1px dashed #64748b;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+/* ================= SEGURIDAD, CRIPTOGRAFÍA & VERIFICADOR ================= */
+.security-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.security-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.security-card h4 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-item {
+  padding: 10px 12px;
+  border-left: 3px solid var(--primary);
+  background: #f8fafc;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.doc-item.fiscal-sim {
+  border-left-color: var(--warning);
+  background: #fffbeb;
+}
+
+.legal-alert-box {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-left: 5px solid #d97706;
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 24px;
+  font-size: 13.5px;
+  color: #78350f;
+  line-height: 1.5;
+}
+
+.micropay-policy-box {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-left: 5px solid #0f172a;
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-bottom: 24px;
+  font-size: 13.5px;
+  color: #334155;
+}
+
+.verifier-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: var(--shadow-md);
+}
+
+.hash-code-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  background: #0f172a;
+  color: #5eead4;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  word-break: break-all;
+  margin-top: 6px;
+}
+
+.verification-result {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  margin-top: 16px;
+  font-size: 13.5px;
+  display: none;
+}
+
+.verification-result.valid {
+  display: block;
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+.verification-result.invalid {
+  display: block;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+
 /* ===================================================
    SISTEMA RESPONSIVO MULTIPANTALLA (MOBILE & DESKTOP)
    Adaptable a cualquier modelo de teléfono (iOS / Android)
@@ -1255,26 +1565,28 @@ img, video, iframe {
   }
 
   .nav-links {
-    position: fixed;
-    top: 75px;
+    position: absolute;
+    top: 100%;
     left: 0;
     right: 0;
     background: #ffffff;
     flex-direction: column;
-    padding: 18px 20px;
-    gap: 8px;
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+    padding: 16px 20px;
+    gap: 6px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.14);
     border-bottom: 3px solid var(--primary);
-    transform: translateY(-150%);
+    transform: translateY(-10px);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0.25s ease;
     z-index: 999;
   }
 
   .nav-links.mobile-open {
     transform: translateY(0);
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
   }
 
@@ -1341,21 +1653,22 @@ img, video, iframe {
     padding: 40px 0;
   }
   .section-header {
-    margin-bottom: 30px;
+    margin-bottom: 28px;
   }
   .section-title {
-    font-size: 26px;
+    font-size: 25px;
   }
   .booking-step2-grid,
-  .booking-step3-grid {
+  .booking-step3-grid,
+  .payment-form-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 14px;
   }
   .booking-body {
-    padding: 22px 14px;
+    padding: 20px 14px;
   }
   .progress-step {
-    padding: 12px 4px;
+    padding: 12px 6px;
     font-size: 11.5px;
   }
   .category-pills {
@@ -1390,35 +1703,95 @@ img, video, iframe {
   }
 }
 
+/* Vista de tarjetas para la tabla de cotización en teléfonos (< 640px) */
+@media (max-width: 640px) {
+  .quote-items-table thead {
+    display: none;
+  }
+  .quote-items-table,
+  .quote-items-table tbody,
+  .quote-items-table tr,
+  .quote-items-table td {
+    display: block;
+    width: 100%;
+  }
+  .quote-items-table tr {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .quote-items-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    gap: 10px;
+    text-align: right;
+  }
+  .quote-items-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: left;
+  }
+  .quote-items-table td:last-child {
+    border-bottom: none;
+    padding-top: 10px;
+    justify-content: flex-end;
+  }
+  .quote-items-table td:last-child::before {
+    display: none;
+  }
+  .btn-remove-item {
+    width: 100%;
+    padding: 10px 14px;
+  }
+}
+
 @media (max-width: 576px) {
   .container {
     padding: 0 14px;
   }
   .nav-container {
-    height: 65px;
+    height: 64px;
+    gap: 8px;
   }
   .brand-logo {
     gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .brand-text {
+    min-width: 0;
   }
   .brand-text h1 {
     font-size: 15px;
-    max-width: 145px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .brand-text span {
-    display: none; /* Ocultar subtítulo para dar espacio a botones en pantallas pequeñas */
+    display: none;
   }
   .logo-badge {
-    width: 36px;
-    height: 36px;
-    font-size: 17px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    font-size: 16px;
     border-radius: 8px;
+  }
+  .nav-actions {
+    gap: 8px;
+    flex-shrink: 0;
   }
   .cart-text-label,
   .admin-text-label {
-    display: none; /* Mostrar solo íconos en teléfonos para evitar desbordes */
+    display: none;
   }
   .cart-trigger-btn {
     padding: 7px 10px;
@@ -1429,15 +1802,15 @@ img, video, iframe {
   }
 
   .top-announcement-bar {
-    font-size: 11px;
+    font-size: 11.5px;
     padding: 6px 10px;
-    line-height: 1.3;
+    line-height: 1.35;
     flex-direction: column;
     gap: 4px;
   }
 
   .hero-section {
-    padding: 35px 0 30px 0;
+    padding: 32px 0 28px 0;
   }
   .hero-badge-tag {
     font-size: 11.5px;
@@ -1448,9 +1821,9 @@ img, video, iframe {
     letter-spacing: -0.5px;
   }
   .hero-subtitle {
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.5;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
   }
   .hero-buttons {
     flex-direction: column;
@@ -1464,16 +1837,22 @@ img, video, iframe {
   .hero-card-preview {
     padding: 16px;
     border-radius: var(--radius-md);
+    text-align: left;
   }
 
   .service-card {
     padding: 16px;
   }
+  .service-header {
+    flex-direction: column;
+    gap: 6px;
+  }
   .service-title {
     font-size: 16px;
   }
   .service-price {
-    font-size: 16px;
+    font-size: 15px;
+    align-self: flex-start;
   }
 
   .products-grid {
@@ -1489,7 +1868,7 @@ img, video, iframe {
     gap: 6px;
   }
   .time-slot-btn {
-    padding: 10px 2px;
+    padding: 10px 4px;
     font-size: 12px;
   }
 
@@ -1501,13 +1880,31 @@ img, video, iframe {
     font-size: 24px;
   }
 
-  .quote-card-box {
+  .quote-card-box,
+  .verifier-box {
     padding: 16px;
   }
   .quote-summary-box {
     padding: 14px;
     margin-top: 15px;
     max-width: 100%;
+  }
+  .wizard-actions-row,
+  .quote-actions-row {
+    flex-direction: column;
+    width: 100%;
+  }
+  .wizard-actions-row .btn,
+  .quote-actions-row .btn {
+    width: 100%;
+  }
+
+  .irene-toast {
+    bottom: 70px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-width: none;
   }
 
   /* Botón Flotante de Google Forms adaptable */
@@ -1520,7 +1917,7 @@ img, video, iframe {
   }
 
   .footer {
-    padding: 35px 0 20px;
+    padding: 35px 0 75px;
   }
   .footer-grid {
     grid-template-columns: 1fr;
@@ -1532,9 +1929,12 @@ img, video, iframe {
     text-align: center;
   }
 
+  .modal-overlay {
+    padding: 10px;
+  }
   .modal-content {
-    max-width: 95vw;
-    margin: 8px;
+    max-width: 96vw;
+    margin: 0;
     border-radius: var(--radius-md);
   }
   .modal-header {
@@ -1553,20 +1953,19 @@ img, video, iframe {
   }
 }
 
-/* Pantallas súper compactas (ej. iPhone SE 320px) */
+/* Pantallas súper compactas (ej. iPhone SE 320px - 375px) */
 @media (max-width: 380px) {
   .brand-text h1 {
-    font-size: 14px;
-    max-width: 120px;
+    font-size: 13.5px;
   }
   .hero-title {
-    font-size: 23px;
+    font-size: 22px;
   }
   .time-slots-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .survey-floating-btn {
     font-size: 11px;
-    padding: 7px 12px;
+    padding: 8px 12px;
   }
 }

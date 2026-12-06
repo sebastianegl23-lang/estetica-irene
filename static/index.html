@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Estética Unisex Irene | Citas en Línea, Catálogo y Cotizador</title>
+  <title>Estética Unisex Irene | Citas en Línea, Catálogo y Pagos Seguros</title>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,22 +61,6 @@
       50% { transform: scale(1.4); opacity: 1; }
       100% { transform: scale(0.9); opacity: 0.8; }
     }
-    .rating-stars {
-      display: flex;
-      gap: 8px;
-      margin: 8px 0;
-    }
-    .rating-star-btn {
-      font-size: 24px;
-      color: #cbd5e1;
-      cursor: pointer;
-      background: none;
-      border: none;
-      transition: color 0.2s;
-    }
-    .rating-star-btn.active, .rating-star-btn:hover {
-      color: #f59e0b;
-    }
   </style>
 </head>
 <body>
@@ -93,7 +77,7 @@
 
   <!-- Barra Superior de Avisos Continuos -->
   <div class="top-announcement-bar" id="topAnnouncement">
-    <span>✨ <strong>Aviso Especial:</strong> ¡Agenda en línea y recibe confirmación inmediata por correo y WhatsApp!</span>
+    <span>✨ <strong>Aviso Especial:</strong> ¡Agenda tu cita, agrega productos y paga todo junto en línea o en sucursal!</span>
     <a href="#agendar" onclick="scrollToSection('agendar')">Agendar Cita Ahora &rarr;</a>
   </div>
 
@@ -114,12 +98,13 @@
         <li><a href="#catalogo" onclick="closeMobileMenu()">Catálogo</a></li>
         <li><a href="#agendar" onclick="closeMobileMenu()">Agendar Cita</a></li>
         <li><a href="#cotizador" onclick="closeMobileMenu()">Cotizador</a></li>
+        <li><a href="#seguridad-documentos" onclick="closeMobileMenu()">Seguridad y Docs</a></li>
         <li><a href="#avisos" onclick="closeMobileMenu()">Avisos</a></li>
       </ul>
 
       <div class="nav-actions">
         <!-- Botón Cotizador / Carrito -->
-        <button class="cart-trigger-btn" id="openCartBtn" onclick="openQuoteModal()">
+        <button class="cart-trigger-btn" id="openCartBtn" onclick="openQuoteModal()" title="Ver productos cotizados">
           <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
           <span class="cart-text-label">Cotización</span>
           <span class="cart-badge" id="cartCountBadge">0</span>
@@ -147,11 +132,11 @@
       <div class="hero-content">
         <div class="hero-badge-tag">
           <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          Servicio en Línea Especializado
+          Servicio en Línea Especializado y Seguro
         </div>
         <h2 class="hero-title">Realza tu estilo en <span>Estética Unisex Irene</span></h2>
         <p class="hero-subtitle">
-          Descubre nuestra gama de servicios profesionales para damas, caballeros y niños. Consulta disponibilidad en tiempo real, cotiza tus productos favoritos y recibe confirmación instantánea por correo.
+          Agenda tu cita, elige a tu estilista, cotiza productos y paga todo junto en un solo pago (Tarjeta, Transferencia SPEI, PayPal o Pago en Físico) con documentos electrónicos verificables por hash SHA-256.
         </p>
         <div class="hero-buttons">
           <a href="#agendar" class="btn btn-primary btn-lg" onclick="scrollToSection('agendar')">
@@ -164,31 +149,31 @@
         </div>
       </div>
 
-      <!-- Tarjeta Flotante: Flujo del Negocio (según la imagen del usuario) -->
+      <!-- Tarjeta Flotante: Flujo del Negocio -->
       <div class="hero-card-preview">
         <h3>
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           Proceso de Venta y Cita Digital
         </h3>
         <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 16px;">
-          Flujo automatizado de atención para clientes y gestión para administradores:
+          Flujo automatizado, pago unificado y seguridad documental:
         </p>
         <div class="workflow-steps-mini">
           <div class="mini-step">
             <div class="mini-step-num">1</div>
-            <div><strong>Consultar Catálogo:</strong> Línea profesional de cuidado capilar y belleza.</div>
+            <div><strong>Catálogo y Cotizador:</strong> Agrega productos a tu lista y combínalos con tu cita.</div>
           </div>
           <div class="mini-step">
             <div class="mini-step-num">2</div>
-            <div><strong>Disponibilidad de Horario:</strong> Elige tu día, hora y estilista en vivo.</div>
+            <div><strong>Horarios Coherentes en Vivo:</strong> Horarios reales por día y hora actual del cliente.</div>
           </div>
           <div class="mini-step">
             <div class="mini-step-num">3</div>
-            <div><strong>Aviso de Monto por Pagar:</strong> Conoce tu total y cotización transparente.</div>
+            <div><strong>Pago Único Unificado:</strong> Tarjeta, Transferencia SPEI, PayPal o Pago en Físico.</div>
           </div>
           <div class="mini-step">
             <div class="mini-step-num">4</div>
-            <div><strong>Confirmación por Correo y Avisos:</strong> Folio con copia directa a WhatsApp.</div>
+            <div><strong>Documentos Firmados (SHA-256):</strong> Comprobantes verificables con firma digital.</div>
           </div>
         </div>
       </div>
@@ -210,13 +195,13 @@
     </div>
   </section>
 
-  <!-- ================= SECCIÓN DE AGENDAR CITA (WORKFLOW) ================= -->
+  <!-- ================= SECCIÓN DE AGENDAR CITA (WORKFLOW + PAGO UNIFICADO) ================= -->
   <section class="section" id="agendar">
     <div class="container">
       <div class="section-header">
-        <span class="section-subtitle">Mecanismo de Reserva</span>
-        <h3 class="section-title">Agendar Cita en Línea</h3>
-        <p class="section-desc">Consulta disponibilidad en tiempo real y recibe el aviso de monto por pagar con confirmación inmediata.</p>
+        <span class="section-subtitle">Mecanismo de Reserva y Pago Único</span>
+        <h3 class="section-title">Agendar Cita y Pagar Servicio + Productos</h3>
+        <p class="section-desc">Consulta disponibilidad coherente con el día y tu hora actual, revisa quién te atenderá y realiza un solo pago unificado si agregaste productos.</p>
       </div>
 
       <div class="appointment-booking-box">
@@ -229,14 +214,14 @@
             <span>2. Fecha y Horario</span>
           </div>
           <div class="progress-step" id="progStep3">
-            <span>3. Datos & Confirmación</span>
+            <span>3. Desglose y Pago Único</span>
           </div>
         </div>
 
         <div class="booking-body">
           <!-- Paso 1: Selección de Servicio y Especialista -->
           <div class="wizard-step-pane active" id="stepPane1">
-            <h4 style="font-size: 18px; margin-bottom: 15px; color: var(--dark);">Paso 1: Selecciona el servicio y tu estilista preferido</h4>
+            <h4 style="font-size: 18px; margin-bottom: 15px; color: var(--dark);">Paso 1: Selecciona el servicio y el estilista que te atenderá</h4>
             
             <div class="form-group">
               <label class="form-label" for="bookingService">Servicio a Realizar *</label>
@@ -246,17 +231,20 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="bookingStaff">Estilista / Especialista</label>
-              <select id="bookingStaff" class="form-control" onchange="fetchAvailability()">
+              <label class="form-label" for="bookingStaff">Estilista / Persona que te atenderá *</label>
+              <select id="bookingStaff" class="form-control" onchange="onBookingStaffChange()">
                 <!-- Cargado dinámicamente -->
               </select>
             </div>
 
             <div id="serviceSummaryPreview" style="display: none; background: #f0fdfa; border: 1px solid #ccfbf1; padding: 14px; border-radius: 8px; margin-bottom: 20px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div>
                   <strong id="previewServiceName" style="color: #0f766e;"></strong>
                   <div id="previewServiceDesc" style="font-size: 13px; color: #475569;"></div>
+                  <div style="font-size: 13px; color: #0f766e; margin-top: 4px;">
+                    👤 Estilista que atenderá: <strong id="previewStaffName">-</strong>
+                  </div>
                 </div>
                 <div style="text-align: right;">
                   <span style="font-size: 11px; text-transform: uppercase; color: #64748b; display: block;">Monto del servicio</span>
@@ -270,7 +258,7 @@
             </div>
           </div>
 
-          <!-- Paso 2: Disponibilidad de Horario (Diagrama) -->
+          <!-- Paso 2: Disponibilidad de Horario Coherente con Día y Hora Actual -->
           <div class="wizard-step-pane" id="stepPane2">
             <h4 style="font-size: 18px; margin-bottom: 15px; color: var(--dark);">Paso 2: Consultar disponibilidad de horario</h4>
             
@@ -278,7 +266,10 @@
               <div class="form-group">
                 <label class="form-label" for="bookingDate">Fecha deseada *</label>
                 <input type="date" id="bookingDate" class="form-control" onchange="fetchAvailability()">
-                <small style="color: var(--text-muted); font-size: 12px; margin-top: 4px; display: block;">Abierto de Lunes a Domingo (09:00 a 19:00 hrs)</small>
+                <small id="businessHoursHint" style="color: var(--text-muted); font-size: 12px; margin-top: 6px; display: block;">
+                  Lun–Vie: 09:00–19:00 | Sáb: 09:00–18:00 | Dom: 10:00–16:00
+                </small>
+                <small id="currentClockHint" style="color: var(--primary-dark); font-size: 12px; margin-top: 4px; display: block; font-weight: 600;"></small>
               </div>
 
               <div>
@@ -286,18 +277,22 @@
                 <div class="time-slots-grid" id="timeSlotsContainer">
                   <div style="grid-column: 1/-1; color: var(--text-muted); font-size: 13px;">Selecciona una fecha para ver horarios...</div>
                 </div>
+                <div id="availabilityLegend" style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--text-muted); margin-top: 10px;">
+                  <span>🟢 Disponible</span>
+                  <span>🔘 Ocupado o fuera de horario</span>
+                </div>
               </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; margin-top: 25px; gap: 10px;">
+            <div class="wizard-actions-row" style="display: flex; justify-content: space-between; margin-top: 25px; gap: 10px;">
               <button class="btn btn-secondary" onclick="goToStep(1)">&larr; Volver</button>
-              <button class="btn btn-primary" id="btnToStep3" onclick="goToStep(3)" disabled>Continuar a Datos &rarr;</button>
+              <button class="btn btn-primary" id="btnToStep3" onclick="goToStep(3)" disabled>Continuar a Desglose y Pago &rarr;</button>
             </div>
           </div>
 
-          <!-- Paso 3: Datos del Cliente y Aviso de Monto por Pagar -->
+          <!-- Paso 3: Datos, Desglose Unificado (Servicio + Estilista + Productos) y Pago Único -->
           <div class="wizard-step-pane" id="stepPane3">
-            <h4 style="font-size: 18px; margin-bottom: 15px; color: var(--dark);">Paso 3: Datos de contacto y aviso de monto por pagar</h4>
+            <h4 style="font-size: 18px; margin-bottom: 15px; color: var(--dark);">Paso 3: Datos de contacto, desglose y pago único</h4>
             
             <div class="booking-step3-grid">
               <div class="form-group">
@@ -312,9 +307,9 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="clientEmail">Correo Electrónico (para confirmación) *</label>
+              <label class="form-label" for="clientEmail">Correo Electrónico (para confirmación y recibo digital) *</label>
               <input type="email" id="clientEmail" class="form-control" placeholder="nombre@correo.com">
-              <small style="font-size: 12px; color: var(--text-muted);">Enviaremos tu comprobante oficial con folio a esta dirección.</small>
+              <small style="font-size: 12px; color: var(--text-muted);">Enviaremos tu comprobante electrónico con firma digital y hash SHA-256.</small>
             </div>
 
             <div class="form-group">
@@ -322,21 +317,71 @@
               <textarea id="bookingNotes" class="form-control" rows="2" placeholder="Ej. Alérgica a algún producto, tono de cabello deseado, etc."></textarea>
             </div>
 
-            <!-- Aviso de monto por pagar (Elemento explícito del diagrama) -->
-            <div class="monto-pagar-card">
-              <div class="title">
-                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                Aviso de Monto por Pagar al Momento del Servicio
+            <!-- Desglose Unificado (Servicio + Estilista + Productos Cotizados) -->
+            <div class="unified-checkout-card">
+              <div class="unified-checkout-header">
+                <div>
+                  <strong style="color: #0f766e; font-size: 15px;">🧾 Desglose de Cita y Productos en Un Solo Pago</strong>
+                  <div style="font-size: 12px; color: var(--text-muted);">Revisa el estilista asignado, horario y artículos incluidos antes de pagar.</div>
+                </div>
+                <label id="includeCartToggleWrapper" style="display: none; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--dark); cursor: pointer;">
+                  <input type="checkbox" id="includeCartInBooking" checked onchange="updateAmountPreview()">
+                  Incluir productos cotizados en este pago único
+                </label>
               </div>
-              <div class="amount" id="summaryTotalAmount">$0.00 MXN</div>
-              <div class="hint" id="summaryDetailsText">Servicio: - | Fecha: - | Hora: -</div>
+
+              <div class="breakdown-list" id="unifiedBreakdownList">
+                <!-- Renderizado dinámico con Servicio, Estilista, Fecha/Hora y Productos -->
+              </div>
+
+              <!-- Aviso de monto total por pagar -->
+              <div class="monto-pagar-card" style="margin: 12px 0 0 0;">
+                <div class="title">
+                  <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  Total Único Unificado por Pagar (Cita + Productos)
+                </div>
+                <div class="amount" id="summaryTotalAmount">$0.00 MXN</div>
+                <div class="hint" id="summaryDetailsText">Servicio: - | Estilista: - | Fecha: - | Hora: -</div>
+              </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; margin-top: 25px;">
+            <!-- Selector de Método de Pago Único -->
+            <div style="margin-top: 22px;">
+              <label class="form-label" style="font-size: 15px;">Selecciona tu Método de Pago Único *</label>
+              <p style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px;">
+                Puedes liquidar tu servicio y productos juntos en un solo pago electrónico seguro (entorno de prueba) o elegir pagar en físico al acudir a la estética.
+              </p>
+
+              <div class="payment-methods-grid" id="bookingPaymentMethods">
+                <button type="button" class="payment-method-card selected" data-method="Tarjeta" onclick="selectPaymentMethod('booking', 'Tarjeta', this)">
+                  <span class="pm-title">💳 Tarjeta Crédito / Débito</span>
+                  <span class="pm-desc">Pago electrónico con validación Luhn y tokenización segura.</span>
+                </button>
+                <button type="button" class="payment-method-card" data-method="Transferencia" onclick="selectPaymentMethod('booking', 'Transferencia', this)">
+                  <span class="pm-title">🏦 Transferencia SPEI</span>
+                  <span class="pm-desc">CLABE interbancaria con referencia única de pago.</span>
+                </button>
+                <button type="button" class="payment-method-card" data-method="PayPal" onclick="selectPaymentMethod('booking', 'PayPal', this)">
+                  <span class="pm-title">🅿️ PayPal</span>
+                  <span class="pm-desc">Pago electrónico rápido mediante cuenta PayPal (Sandbox).</span>
+                </button>
+                <button type="button" class="payment-method-card" data-method="Fisico" onclick="selectPaymentMethod('booking', 'Fisico', this)">
+                  <span class="pm-title">🏪 Pago en Físico</span>
+                  <span class="pm-desc">Paga directamente en sucursal (efectivo o terminal) al asistir.</span>
+                </button>
+              </div>
+
+              <!-- Panel dinámico de captura de pago -->
+              <div class="payment-details-panel" id="bookingPaymentPanel">
+                <!-- Renderizado dinámicamente por app.js -->
+              </div>
+            </div>
+
+            <div class="wizard-actions-row" style="display: flex; justify-content: space-between; margin-top: 25px; gap: 10px;">
               <button class="btn btn-secondary" onclick="goToStep(2)">&larr; Cambiar Horario</button>
               <button class="btn btn-primary btn-lg" id="btnSubmitAppointment" onclick="submitAppointment()">
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                Confirmar y Agendar Cita
+                Confirmar Cita y Procesar Pago Único
               </button>
             </div>
           </div>
@@ -351,7 +396,24 @@
       <div class="section-header">
         <span class="section-subtitle">Catálogo Profesional</span>
         <h3 class="section-title">Productos para el Cuidado Capilar y Belleza</h3>
-        <p class="section-desc">Adquiere o cotiza en línea los mismos productos profesionales de alta gama que utilizamos en el salón.</p>
+        <p class="section-desc">Agrega productos a tu cotización para pagarlos junto con tu cita en un solo pago o liquidar solo tus productos.</p>
+      </div>
+
+      <!-- Banner claro indicando dónde quedan los productos cotizados -->
+      <div class="quote-location-banner" id="catalogQuoteBanner" style="display: none;">
+        <div class="info">
+          <span>🛒</span>
+          <div>
+            <strong>Tienes <span id="bannerCartCount">0</span> artículo(s) en tu Lista de Cotización / Carrito</strong>
+            <div style="font-size: 12.5px; color: var(--text-muted);">
+              Se guardan en el botón <strong>"Cotización"</strong> (arriba a la derecha) y en la sección <strong>"Cotizador y Pago Unificado"</strong> de abajo. Puedes quitarlos o pagarlos juntos con tu cita.
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline btn-sm" onclick="scrollToSection('cotizador')">Ver / Quitar Productos</button>
+          <button class="btn btn-primary btn-sm" onclick="scrollToSection('agendar')">Pagar con mi Cita &rarr;</button>
+        </div>
       </div>
 
       <!-- Barra de Filtros y Búsqueda -->
@@ -377,19 +439,25 @@
     </div>
   </section>
 
-  <!-- ================= SECCIÓN DE COTIZADOR (COTIZAR PRODUCTOS O SERVICIO) ================= -->
+  <!-- ================= SECCIÓN DE COTIZADOR Y PAGO UNIFICADO ================= -->
   <section class="section" id="cotizador">
     <div class="container">
       <div class="section-header">
-        <span class="section-subtitle">Cotizador en Línea</span>
-        <h3 class="section-title">Cotizar Productos o Servicios</h3>
-        <p class="section-desc">Arma tu paquete a medida, consulta el costo total estimado y envíalo para una atención inmediata.</p>
+        <span class="section-subtitle">Cotizador y Carrito Unificado</span>
+        <h3 class="section-title">Tus Productos y Servicios Cotizados</h3>
+        <p class="section-desc">Aquí aparecen todos los productos que agregaste del catálogo. Quita artículos fácilmente, envía tu cotización o págalos en un solo pago.</p>
       </div>
 
       <div class="quote-card-box">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-          <h4 style="font-size: 18px; color: var(--dark);">Artículos y Servicios en tu Cotización</h4>
-          <button class="btn btn-outline btn-sm" onclick="clearCart()">Vaciar Lista</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+          <div>
+            <h4 style="font-size: 18px; color: var(--dark);">Artículos y Servicios Seleccionados</h4>
+            <p style="font-size: 12.5px; color: var(--text-muted);">Si también vas a agendar una cita arriba, estos artículos se sumarán automáticamente para un solo pago.</p>
+          </div>
+          <button class="btn-remove-item" onclick="clearCart()" id="btnClearCartTop">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            Vaciar toda la lista
+          </button>
         </div>
 
         <div id="quoteEmptyNotice" style="text-align: center; padding: 30px; color: var(--text-muted);">
@@ -407,7 +475,7 @@
                   <th>Precio Unit.</th>
                   <th>Cantidad</th>
                   <th>Subtotal</th>
-                  <th>Acción</th>
+                  <th>Quitar</th>
                 </tr>
               </thead>
               <tbody id="quoteItemsTableBody">
@@ -431,13 +499,19 @@
             </div>
           </div>
 
-          <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 15px; justify-content: flex-end;">
+          <div class="quote-actions-row" style="margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end;">
+            <button class="btn btn-outline btn-lg" onclick="scrollToSection('agendar')">
+              📅 Agendar Cita y Pagar Todo Junto &rarr;
+            </button>
+            <button class="btn btn-primary btn-lg" onclick="openStandalonePaymentModal()">
+              💳 Pagar Solo Productos Ahora
+            </button>
             <button class="btn btn-whatsapp btn-lg" onclick="generateAndSendQuoteWhatsApp()">
               <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.54 1.772.8 2.788.8 3.181 0 5.767-2.587 5.768-5.766.001-3.182-2.585-5.786-5.765-5.786zm0 10.362c-.93 0-1.815-.262-2.56-.757l-.183-.119-1.579.414.421-1.539-.126-.201c-.534-.849-.817-1.831-.816-2.836.001-2.531 2.06-4.59 4.59-4.59 2.531 0 4.59 2.059 4.59 4.59-.001 2.531-2.06 4.6-4.59 4.6z"/></svg>
               Enviar Cotización por WhatsApp
             </button>
-            <button class="btn btn-primary btn-lg" onclick="saveQuoteToServer()">
-              Guardar Cotización en Sistema
+            <button class="btn btn-secondary btn-lg" onclick="saveQuoteToServer()">
+              🔐 Guardar Cotización Firmada
             </button>
           </div>
         </div>
@@ -445,8 +519,98 @@
     </div>
   </section>
 
+  <!-- ================= SECCIÓN DE SEGURIDAD, DOCUMENTOS ELECTRÓNICOS Y VERIFICACIÓN ================= -->
+  <section class="section section-alt" id="seguridad-documentos">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-subtitle">Criptografía, Integridad y Normativa</span>
+        <h3 class="section-title">Documentos Electrónicos, Firma Digital y Verificador Hash</h3>
+        <p class="section-desc">Arquitectura de seguridad documental, criterios de pago y mecanismo interactivo de verificación de integridad mediante SHA-256 y firma digital ECDSA.</p>
+      </div>
+
+      <!-- Aviso obligatorio sobre validez fiscal y alcance del hash -->
+      <div class="legal-alert-box">
+        <strong>⚠️ Aviso Importante de Alcance Legal y Fiscal (Entorno de Prueba):</strong><br>
+        1. <strong>Los documentos fiscales simulados deberán indicar expresamente que NO tienen validez fiscal</strong> (no sustituyen un CFDI 4.0 timbrado ante el SAT).<br>
+        2. <strong>La verificación mediante hash no sustituye una certificación formal</strong> (como certificados emitidos por el SAT o constancias NOM-151 de un PSC); garantiza únicamente la integridad técnica de los datos dentro de esta plataforma.
+      </div>
+
+      <!-- Criterio sobre Micropagos -->
+      <div class="micropay-policy-box">
+        <strong style="color: var(--dark); display: block; margin-bottom: 6px;">💡 Criterio del Modelo de Pagos: ¿Por qué no se aplican sistemas de micropago?</strong>
+        Respecto a los sistemas de micropago, <strong>no son aplicables como modelo central del negocio</strong>: aunque los servicios o anticipos puedan ser accesibles, los cortes, tintes o productos de estética no son consumos digitales fraccionados de centavos ni de alta rotación constante, y en montos pequeños las comisiones o la fricción de un cobro separado restarían claridad frente a la cotización total de la cita o producto. Por ello, Estética Unisex Irene opera mediante <strong>pago unificado (cita + productos)</strong> por Tarjeta, Transferencia SPEI, PayPal o Pago en Físico.
+      </div>
+
+      <div class="security-grid">
+        <!-- Documentos electrónicos identificados -->
+        <div class="security-card">
+          <h4>📄 Documentos Electrónicos que Genera el Negocio</h4>
+          <div id="electronicDocsList">
+            <!-- Renderizado dinámico desde crypto-docs.js -->
+          </div>
+        </div>
+
+        <!-- Mecanismos de certificación aplicables -->
+        <div class="security-card">
+          <h4>🏛️ Mecanismos de Certificación Aplicables al Negocio</h4>
+          <div id="certificationMechanismsList">
+            <!-- Renderizado dinámico desde crypto-docs.js -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Verificador Interactivo de Integridad Documental (Prueba en Vivo) -->
+      <div class="verifier-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+          <div>
+            <h4 style="font-size: 18px; font-weight: 800; color: var(--dark);">🔍 Verificador de Integridad Documental (SHA-256 + Firma Digital ECDSA)</h4>
+            <p style="font-size: 13px; color: var(--text-muted);">Selecciona un documento emitido o edita su contenido para comprobar cómo el hash SHA-256 y la firma digital detectan cualquier alteración.</p>
+          </div>
+          <span class="status-badge Confirmada">Web Crypto API Activo</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="verifierDocSelect">1. Seleccionar Documento Electrónico Emitido (para prueba):</label>
+          <select id="verifierDocSelect" class="form-control" onchange="loadDocumentIntoVerifier(this.value)">
+            <option value="">-- Aún no hay documentos generados en esta sesión (agenda una cita o cotiza primero, o usa el ejemplo) --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="verifierJsonInput">2. Contenido Canónico del Documento Electrónico (JSON editable para prueba de alteración):</label>
+          <textarea id="verifierJsonInput" class="form-control" rows="7" style="font-family: monospace; font-size: 12px;"></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px;">
+          <div>
+            <label class="form-label" style="margin-bottom: 2px;">Hash SHA-256 Original Esperado:</label>
+            <div class="hash-code-box" id="verifierExpectedHash">-</div>
+          </div>
+          <div>
+            <label class="form-label" style="margin-bottom: 2px;">Firma Digital ECDSA P-256 (Base64):</label>
+            <div class="hash-code-box" id="verifierSignatureBox" style="color: #fde68a;">-</div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="btn btn-primary" onclick="runIntegrityVerification()">
+            ✓ Verificar Integridad (Hash + Firma Digital)
+          </button>
+          <button type="button" class="btn btn-outline" onclick="simulateDocumentTampering()">
+            ⚠️ Simular Alteración de Datos (Prueba de Fraude)
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="restoreOriginalDocumentToVerifier()">
+            ↺ Restaurar Documento Original
+          </button>
+        </div>
+
+        <div class="verification-result" id="verificationResultBox"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= SECCIÓN DE AVISOS CONTINUOS Y ACTUALIZACIONES ================= -->
-  <section class="section section-alt" id="avisos">
+  <section class="section" id="avisos">
     <div class="container">
       <div class="section-header">
         <span class="section-subtitle">Novedades</span>
@@ -460,12 +624,69 @@
     </div>
   </section>
 
+  <!-- ================= MODAL DE PAGO SOLO PRODUCTOS (COTIZACIÓN) ================= -->
+  <div class="modal-overlay" id="standalonePaymentModal">
+    <div class="modal-content" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3 style="color: var(--primary-dark);">💳 Pago Único de Productos Cotizados</h3>
+        <button class="modal-close-btn" onclick="closeStandalonePaymentModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="booking-step3-grid">
+          <div class="form-group">
+            <label class="form-label" for="standaloneClientName">Nombre Completo *</label>
+            <input type="text" id="standaloneClientName" class="form-control" placeholder="Ej. Ana Patricia Morales">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="standaloneClientPhone">Teléfono / WhatsApp *</label>
+            <input type="tel" id="standaloneClientPhone" class="form-control" placeholder="Ej. 5512345678">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="standaloneClientEmail">Correo Electrónico (para recibo firmado) *</label>
+          <input type="email" id="standaloneClientEmail" class="form-control" placeholder="nombre@correo.com">
+        </div>
+
+        <div class="monto-pagar-card" style="margin: 12px 0;">
+          <div class="title">Total Único de tu Pedido de Productos</div>
+          <div class="amount" id="standaloneTotalAmount">$0.00 MXN</div>
+          <div class="hint" id="standaloneItemsSummary">0 artículos</div>
+        </div>
+
+        <label class="form-label" style="margin-top: 12px;">Selecciona Método de Pago *</label>
+        <div class="payment-methods-grid" id="standalonePaymentMethods">
+          <button type="button" class="payment-method-card selected" data-method="Tarjeta" onclick="selectPaymentMethod('standalone', 'Tarjeta', this)">
+            <span class="pm-title">💳 Tarjeta</span>
+            <span class="pm-desc">Crédito / Débito</span>
+          </button>
+          <button type="button" class="payment-method-card" data-method="Transferencia" onclick="selectPaymentMethod('standalone', 'Transferencia', this)">
+            <span class="pm-title">🏦 Transferencia SPEI</span>
+            <span class="pm-desc">CLABE / Referencia</span>
+          </button>
+          <button type="button" class="payment-method-card" data-method="PayPal" onclick="selectPaymentMethod('standalone', 'PayPal', this)">
+            <span class="pm-title">🅿️ PayPal</span>
+            <span class="pm-desc">Sandbox Simulado</span>
+          </button>
+          <button type="button" class="payment-method-card" data-method="Fisico" onclick="selectPaymentMethod('standalone', 'Fisico', this)">
+            <span class="pm-title">🏪 En Físico</span>
+            <span class="pm-desc">Al recoger en tienda</span>
+          </button>
+        </div>
+
+        <div class="payment-details-panel" id="standalonePaymentPanel"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeStandalonePaymentModal()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="submitStandaloneOrder()">Confirmar y Emitir Comprobante Firmado</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= MODAL DE ENCUESTA DEL PMV (GOOGLE FORMS) ================= -->
   <div class="modal-overlay" id="surveyModal">
     <div class="modal-content" style="max-width: 550px; text-align: center;">
       <div class="modal-header">
         <h3 style="color: var(--primary-dark); display: flex; align-items: center; gap: 8px;">
-          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           Encuesta de Validación del PMV
         </h3>
         <button class="modal-close-btn" onclick="closeSurveyModal()">&times;</button>
@@ -475,7 +696,6 @@
           Tu opinión es fundamental para validar nuestro Producto Mínimo Viable. Por favor apóyanos respondiendo la encuesta oficial en Google Forms:
         </p>
         <a href="https://forms.gle/UmgKvbkTxQmPfpWo6" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg" style="width: 100%; max-width: 340px; margin: 0 auto; display: inline-flex;">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           Abrir Encuesta en Google Forms
         </a>
       </div>
@@ -485,52 +705,93 @@
     </div>
   </div>
 
-  <!-- ================= MODAL DE CONFIRMACIÓN DE CITA (DIAGRAMA: CONFIRMACIÓN POR CORREO) ================= -->
+  <!-- ================= MODAL DE CONFIRMACIÓN UNIFICADA & DOCUMENTO ELECTRÓNICO ================= -->
   <div class="modal-overlay" id="appointmentSuccessModal">
-    <div class="modal-content">
+    <div class="modal-content" style="max-width: 720px;">
       <div class="modal-header">
         <h3 style="color: var(--primary-dark); display: flex; align-items: center; gap: 8px;">
           <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          ¡Cita Registrada Exitosamente!
+          <span id="modalConfirmedHeadline">¡Operación Registrada Exitosamente!</span>
         </h3>
         <button class="modal-close-btn" onclick="closeSuccessModal()">&times;</button>
       </div>
       <div class="modal-body">
-        <div style="text-align: center; margin-bottom: 20px;">
-          <span style="font-size: 13px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 1px;">Folio Único de Cita</span>
-          <div id="confirmedFolio" style="font-size: 26px; font-weight: 800; color: var(--primary); margin-top: 4px;">#IRENE-0000</div>
+        <div style="text-align: center; margin-bottom: 18px;">
+          <span style="font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 1px;">Folio Único de Operación</span>
+          <div id="confirmedFolio" style="font-size: 24px; font-weight: 800; color: var(--primary); margin-top: 4px;">#IRENE-0000</div>
         </div>
 
-        <div style="background: #f8fafc; border-radius: 8px; padding: 16px; margin-bottom: 20px; font-size: 14px;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <div style="background: #f8fafc; border-radius: 8px; padding: 16px; margin-bottom: 18px; font-size: 13.5px;">
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
             <span style="color: #64748b;">Cliente:</span>
             <strong id="confirmedClientName">-</strong>
           </div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-            <span style="color: #64748b;">Servicio:</span>
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+            <span style="color: #64748b;">Concepto / Servicio:</span>
             <strong id="confirmedService">-</strong>
           </div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-            <span style="color: #64748b;">Especialista:</span>
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+            <span style="color: #64748b;">Estilista que atenderá:</span>
             <strong id="confirmedStaff">-</strong>
           </div>
-          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
             <span style="color: #64748b;">Fecha y Hora:</span>
             <strong id="confirmedDateTime">-</strong>
           </div>
-          <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #e2e8f0;">
-            <span style="color: #0f766e; font-weight: 700;">Aviso de Monto por Pagar:</span>
+          <div id="confirmedProductsRow" style="display: none; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+            <span style="color: #64748b;">Productos incluidos:</span>
+            <strong id="confirmedProductsList">-</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+            <span style="color: #64748b;">Método y Estado de Pago:</span>
+            <strong id="confirmedPaymentMethod">-</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid #e2e8f0;">
+            <span style="color: #0f766e; font-weight: 700;">Total Único:</span>
             <strong id="confirmedAmount" style="color: #0d9488; font-size: 18px;">$0.00 MXN</strong>
           </div>
         </div>
 
-        <!-- Módulo de Confirmación por Correo (según el diagrama) -->
+        <!-- Bloque Criptográfico del Documento Electrónico -->
+        <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 14px; margin-bottom: 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+            <strong style="color: #0f766e; font-size: 14px;">🔐 Documento Electrónico Firmado (SHA-256 + ECDSA)</strong>
+            <span class="status-badge Confirmada">Integridad Sellada</span>
+          </div>
+          <div style="font-size: 12px; color: #334155;">
+            <strong>Hash SHA-256:</strong>
+            <div class="hash-code-box" id="confirmedDocHash">-</div>
+          </div>
+          <div style="font-size: 12px; color: #334155; margin-top: 8px;">
+            <strong>Firma Digital (ECDSA P-256):</strong>
+            <div class="hash-code-box" id="confirmedDocSignature" style="color: #fde68a;">-</div>
+          </div>
+          <p style="font-size: 11.5px; color: #78350f; background: #fffbeb; border: 1px solid #fcd34d; padding: 8px; border-radius: 6px; margin-top: 10px;">
+            ⚠️ <strong>Nota:</strong> La verificación mediante hash no sustituye una certificación formal. Si generas una nota fiscal simulada, esta indica expresamente que <strong>no tiene validez fiscal</strong>.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="generateSimulatedFiscalNoteForLatest()">
+              🧾 Generar Nota Fiscal Simulada (Sin Validez Fiscal)
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadLatestSignedDocument()">
+              ⬇ Descargar JSON Firmado
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="inspectLatestDocInVerifier()">
+              🔍 Probar en Verificador
+            </button>
+          </div>
+        </div>
+
+        <!-- Preview Nota Fiscal Simulada (si la solicita el usuario) -->
+        <div id="simulatedFiscalNotePreview" style="display: none; background: #fffbeb; border: 2px dashed #d97706; border-radius: 8px; padding: 14px; margin-bottom: 18px; font-size: 12.5px;"></div>
+
+        <!-- Módulo de Confirmación por Correo -->
         <h5 style="font-size: 14px; font-weight: 700; color: var(--dark); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
           Confirmación por Correo Electrónico (Vista en Vivo)
         </h5>
         <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
-          Se ha generado y despachado el correo de confirmación a: <strong id="confirmedEmailNotice"></strong>
+          Se ha generado y despachado el comprobante a: <strong id="confirmedEmailNotice"></strong>
         </p>
 
         <div class="email-preview-wrapper" id="emailPreviewContainer">
@@ -539,7 +800,6 @@
       </div>
       <div class="modal-footer">
         <a id="btnSendWhatsAppConfirmation" href="#" target="_blank" class="btn btn-whatsapp">
-          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.54 1.772.8 2.788.8 3.181 0 5.767-2.587 5.768-5.766.001-3.182-2.585-5.786-5.765-5.786zm0 10.362c-.93 0-1.815-.262-2.56-.757l-.183-.119-1.579.414.421-1.539-.126-.201c-.534-.849-.817-1.831-.816-2.836.001-2.531 2.06-4.59 4.59-4.59 2.531 0 4.59 2.059 4.59 4.59-.001 2.531-2.06 4.6-4.59 4.6z"/></svg>
           Enviar Comprobante a WhatsApp
         </a>
         <button class="btn btn-secondary" onclick="closeSuccessModal()">Cerrar</button>
@@ -569,8 +829,9 @@
           <li><a href="#inicio">Inicio</a></li>
           <li><a href="#servicios">Servicios & Precios</a></li>
           <li><a href="#catalogo">Catálogo de Productos</a></li>
-          <li><a href="#agendar">Agendar Cita en Línea</a></li>
+          <li><a href="#agendar">Agendar Cita y Pagar</a></li>
           <li><a href="#cotizador">Cotizador</a></li>
+          <li><a href="#seguridad-documentos">Seguridad y Documentos</a></li>
         </ul>
       </div>
 
@@ -597,10 +858,11 @@
 
     <div class="container footer-bottom">
       <p>Estética Unisex Irene &copy; 2026. Todos los derechos reservados.</p>
-      <p>Plataforma Web de Citas, Catálogo y Avisos Continuos | PMV Validado</p>
+      <p>Plataforma Web de Citas, Pagos Seguros e Integridad Documental</p>
     </div>
   </footer>
 
+  <script src="js/crypto-docs.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

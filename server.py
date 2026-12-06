@@ -4,6 +4,7 @@ Estética Unisex Irene - Servidor Web & API REST
 Sistema integral de Citas, Catálogo de Productos, Cotizador y Panel Administrativo.
 """
 
+import hashlib
 import http.server
 import json
 import os
@@ -80,11 +81,31 @@ def init_db():
             total_amount REAL NOT NULL,
             notes TEXT,
             status TEXT NOT NULL DEFAULT 'Pendiente',
+            products_json TEXT DEFAULT '[]',
+            payment_method TEXT DEFAULT 'Pago en Físico (En Sucursal)',
+            payment_status TEXT DEFAULT 'Pendiente de Pago',
+            payment_token TEXT DEFAULT '',
+            doc_hash TEXT DEFAULT '',
+            doc_signature TEXT DEFAULT '',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (service_id) REFERENCES services(id),
             FOREIGN KEY (staff_id) REFERENCES staff(id)
         )
     """)
+
+    # Migración segura si la BD ya existía sin las nuevas columnas de pago unificado/firma
+    existing_cols = {row[1] for row in cursor.execute("PRAGMA table_info(appointments)").fetchall()}
+    migrations = {
+        "products_json": "TEXT DEFAULT '[]'",
+        "payment_method": "TEXT DEFAULT 'Pago en Físico (En Sucursal)'",
+        "payment_status": "TEXT DEFAULT 'Pendiente de Pago'",
+        "payment_token": "TEXT DEFAULT ''",
+        "doc_hash": "TEXT DEFAULT ''",
+        "doc_signature": "TEXT DEFAULT ''"
+    }
+    for col_name, col_def in migrations.items():
+        if col_name not in existing_cols:
+            cursor.execute(f"ALTER TABLE appointments ADD COLUMN {col_name} {col_def}")
 
     # Tabla de cotizaciones
     cursor.execute("""
@@ -496,11 +517,20 @@ class IreneRequestHandler(http.server.SimpleHTTPRequestHandler):
         date_str = query.get("date", [datetime.now().strftime("%Y-%m-%d")])[0]
         staff_id = query.get("staff_id", [None])[0]
 
-        # Horas disponibles entre 09:00 y 19:00 (intervalos de 1 hora)
-        all_slots = [
-            "09:00", "10:00", "11:00", "12:00", "13:00",
-            "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"
-        ]
+        try:
+            target_date = datetime.strptime(date_str, "%Y-%m-%d")
+        except ValueError:
+            target_date = datetime.now()
+            date_str = target_date.strftime("%Y-%m-%d")
+
+        # Horarios coherentes según el día de la semana (0=Lunes .. 6=Domingo)
+        weekday = target_date.weekday()
+        if weekday == 6:  # Domingo: 10:00 - 16:00
+            all_slots = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"]
+        elif weekday == 5:  # Sábado: 09:00 - 18:00
+            all_slots = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"]
+        else:  # Lunes a Viernes: 09:00 - 19:00
+            all_slots = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"]
 
         conn = get_db()
         cursor = conn.cursor()
@@ -514,11 +544,22 @@ class IreneRequestHandler(http.server.SimpleHTTPRequestHandler):
         busy_times = {row["appointment_time"] for row in cursor.fetchall()}
         conn.close()
 
+        now = datetime.now()
+        today_str = now.strftime("%Y-%m-%d")
+        min_allowed = now + timedelta(minutes=30)
+
         slots = []
         for slot in all_slots:
+            is_past = False
+            if date_str < today_str:
+                is_past = True
+            elif date_str == today_str:
+                slot_dt = datetime.strptime(f"{date_str} {slot}", "%Y-%m-%d %H:%M")
+                is_past = slot_dt <= min_allowed
+
             slots.append({
                 "time": slot,
-                "available": slot not in busy_times
+                "available": (slot not in busy_times) and (not is_past)
             })
 
         self.send_json({"date": date_str, "slots": slots})
@@ -547,7 +588,14 @@ class IreneRequestHandler(http.server.SimpleHTTPRequestHandler):
         sql += " ORDER BY a.appointment_date DESC, a.appointment_time ASC"
         cursor.execute(sql, params)
         rows = cursor.fetchall()
-        appointments = [dict(row) for row in rows]
+        appointments = []
+        for row in rows:
+            item = dict(row)
+            try:
+                item["products_included"] = json.loads(item.get("products_json") or "[]")
+            except Exception:
+                item["products_included"] = []
+            appointments.append(item)
         conn.close()
         self.send_json({"success": True, "appointments": appointments})
 
@@ -561,9 +609,23 @@ class IreneRequestHandler(http.server.SimpleHTTPRequestHandler):
         appointment_date = data.get("appointment_date")
         appointment_time = data.get("appointment_time")
         notes = data.get("notes", "")
+        products = data.get("products", [])
+        payment_method = data.get("payment_method", "Pago en Físico (En Sucursal)")
+        payment_status = data.get("payment_status", "Pendiente de Pago")
+        payment_token = data.get("payment_token", "")
+        doc_hash = data.get("doc_hash", "")
+        doc_signature = data.get("doc_signature", "")
 
         if not all([client_name, client_phone, client_email, service_id, appointment_date, appointment_time]):
             return self.send_json({"success": False, "error": "Todos los campos principales son obligatorios"}, status=400)
+
+        # Validar coherencia de fecha/hora (no agendar en el pasado)
+        try:
+            slot_dt = datetime.strptime(f"{appointment_date} {appointment_time}", "%Y-%m-%d %H:%M")
+            if slot_dt <= datetime.now():
+                return self.send_json({"success": False, "error": "No es posible agendar en una fecha u horario que ya pasó."}, status=400)
+        except ValueError:
+            return self.send_json({"success": False, "error": "Formato de fecha u hora inválido"}, status=400)
 
         conn = get_db()
         cursor = conn.cursor()
@@ -575,7 +637,8 @@ class IreneRequestHandler(http.server.SimpleHTTPRequestHandler):
             conn.close()
             return self.send_json({"success": False, "error": "Servicio no válido"}, status=400)
 
-        total_amount = float(service["price"])
+        products_total = sum(float(p.get("price", 0)) * int(p.get("quantity", 1)) for p in (products or []))
+        total_amount = float(service["price"]) + products_total
 
         # Obtener staff
         cursor.execute("SELECT name FROM staff WHERE id = ?", (staff_id,))
@@ -592,12 +655,25 @@ class IreneRequestHandler(http.server.SimpleHTTPRequestHandler):
             return self.send_json({"success": False, "error": "Este horario ya ha sido reservado. Por favor elige otra hora u otro estilista."}, status=409)
 
         # Generar folio único
-        folio = f"IRENE-{datetime.now().strftime('%y%m%d')}-{cursor.execute('SELECT COUNT(*) FROM appointments').fetchone()[0] + 101}"
+        folio = data.get("folio") or f"IRENE-{datetime.now().strftime('%y%m%d')}-{cursor.execute('SELECT COUNT(*) FROM appointments').fetchone()[0] + 101}"
+        if not doc_hash:
+            canonical = json.dumps({
+                "folio": folio,
+                "client_name": client_name,
+                "service": service["name"],
+                "staff": staff_name,
+                "date": appointment_date,
+                "time": appointment_time,
+                "total_amount": total_amount
+            }, sort_keys=True, ensure_ascii=False)
+            doc_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+        apt_status = "Pendiente" if "Físico" in payment_method else "Confirmada"
 
         cursor.execute("""
-            INSERT INTO appointments (folio, client_name, client_phone, client_email, service_id, staff_id, appointment_date, appointment_time, total_amount, notes, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pendiente')
-        """, (folio, client_name, client_phone, client_email, service_id, staff_id, appointment_date, appointment_time, total_amount, notes))
+            INSERT INTO appointments (folio, client_name, client_phone, client_email, service_id, staff_id, appointment_date, appointment_time, total_amount, notes, status, products_json, payment_method, payment_status, payment_token, doc_hash, doc_signature)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (folio, client_name, client_phone, client_email, service_id, staff_id, appointment_date, appointment_time, total_amount, notes, apt_status, json.dumps(products, ensure_ascii=False), payment_method, payment_status, payment_token, doc_hash, doc_signature))
         apt_id = cursor.lastrowid
 
         # Simular y registrar envío de correo de confirmación (Paso "Confirmación por correo" del diagrama)
@@ -617,8 +693,10 @@ class IreneRequestHandler(http.server.SimpleHTTPRequestHandler):
             f"Folio: #{folio}\n"
             f"Cliente: {client_name}\n"
             f"Servicio: {service['name']}\n"
+            f"Estilista: {staff_name}\n"
             f"Fecha: {appointment_date} a las {appointment_time} hrs\n"
-            f"Monto estimado por pagar: ${total_amount:.2f} MXN"
+            f"Método de pago: {payment_method}\n"
+            f"Total único: ${total_amount:.2f} MXN"
         )
         wa_url = f"https://api.whatsapp.com/send?phone=525512345678&text={wa_text}"
 
@@ -635,8 +713,12 @@ class IreneRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "staff_name": staff_name,
                 "date": appointment_date,
                 "time": appointment_time,
+                "products": products,
                 "total_amount": total_amount,
-                "status": "Pendiente"
+                "payment_method": payment_method,
+                "payment_status": payment_status,
+                "doc_hash": doc_hash,
+                "status": apt_status
             },
             "email_preview": {
                 "recipient": client_email,
