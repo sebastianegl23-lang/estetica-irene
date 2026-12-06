@@ -693,9 +693,9 @@ function renderPaymentDetailsPanel(context) {
         <input type="text" id="${prefix}CardHolder" class="form-control" placeholder="Como aparece en la tarjeta">
       </div>
       <div class="form-group" style="margin-bottom: 12px;">
-        <label class="form-label" for="${prefix}CardNumber">Número de Tarjeta (16 dígitos - Prueba Luhn) *</label>
-        <input type="text" id="${prefix}CardNumber" class="form-control" maxlength="19" placeholder="Ej. 4532 1100 2200 3300" oninput="formatCardInput(this)">
-        <small style="font-size: 11.5px; color: var(--text-muted);">Tarjeta de prueba válida Luhn: <code>4532 1100 2200 3300</code> (o cualquier tarjeta válida).</small>
+        <label class="form-label" for="${prefix}CardNumber">Número de tarjeta (13 a 19 dígitos) *</label>
+        <input type="text" id="${prefix}CardNumber" class="form-control" maxlength="23" placeholder="Ingresa los dígitos de tu tarjeta" oninput="formatCardInput(this)">
+        <small style="font-size: 11.5px; color: var(--text-muted);">Acepta tarjetas de 13 a 19 dígitos. Este formulario solo simula el pago; no procesa cargos reales.</small>
       </div>
       <div class="payment-form-grid">
         <div class="form-group" style="margin-bottom: 0;">
@@ -710,12 +710,15 @@ function renderPaymentDetailsPanel(context) {
     `;
   } else if (method === 'Transferencia') {
     const refCode = `IRENE-${Math.floor(10000 + Math.random() * 90000)}`;
+    const spei = JSON.parse(localStorage.getItem('irene_spei_settings') || '{}');
+    const accountLabel = spei.type === 'cuenta' ? 'Número de cuenta' : 'CLABE interbancaria';
+    const accountValue = (spei.account || '').trim();
     panel.innerHTML = `
       <strong style="color: var(--dark); font-size: 14px; display: block; margin-bottom: 10px;">🏦 Transferencia Electrónica SPEI</strong>
       <div class="spei-box">
-        <div><strong>Banco Destino:</strong> BBVA México (Entorno de Prueba)</div>
-        <div><strong>Beneficiario:</strong> Estética Unisex Irene S.A. de C.V.</div>
-        <div><strong>CLABE Interbancaria:</strong> <code>0121 8000 1234 5678 90</code></div>
+        <div><strong>Banco Destino:</strong> ${escapeHtml(spei.bank || 'Por configurar')}</div>
+        <div><strong>Beneficiario:</strong> ${escapeHtml(spei.beneficiary || 'Por configurar')}</div>
+        <div><strong>${accountLabel}:</strong> <code>${escapeHtml(accountValue || 'Configura estos datos en el panel de administración')}</code></div>
         <div><strong>Referencia sugerida:</strong> <code id="${prefix}SpeiSuggestedRef">${refCode}</code></div>
       </div>
       <div class="form-group" style="margin-bottom: 0;">
@@ -753,8 +756,8 @@ function renderPaymentDetailsPanel(context) {
 }
 
 function formatCardInput(input) {
-  let v = input.value.replace(/\D/g, '').substring(0, 16);
-  input.value = v.replace(/(.{4})/g, '$1 ').trim();
+  let v = input.value.replace(/\D/g, '').substring(0, 19);
+  input.value = v.match(/.{1,4}/g)?.join(' ') || '';
 }
 
 function authorizePaypalSandbox(context) {
@@ -1025,7 +1028,7 @@ async function submitAppointment() {
     },
     signedDoc,
     email_preview: { body_html: emailHtml },
-    whatsapp_url: `https://api.whatsapp.com/send?phone=525512345678&text=${waMsg}`
+    whatsapp_url: `https://api.whatsapp.com/send?phone=${formatWhatsAppPhone(phone)}&text=${waMsg}`
   });
 
   resetBookingWizard();
@@ -1169,7 +1172,7 @@ async function submitStandaloneOrder() {
     },
     signedDoc,
     email_preview: { body_html: emailHtml },
-    whatsapp_url: `https://api.whatsapp.com/send?phone=525512345678&text=${waMsg}`
+    whatsapp_url: `https://api.whatsapp.com/send?phone=${formatWhatsAppPhone(phone)}&text=${waMsg}`
   });
 }
 
@@ -1398,6 +1401,12 @@ function openQuoteModal() {
   scrollToSection('cotizador');
 }
 
+function formatWhatsAppPhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (digits.startsWith('52') && digits.length >= 12) return digits;
+  return digits.length === 10 ? `52${digits}` : digits;
+}
+
 function generateAndSendQuoteWhatsApp() {
   if (state.cart.length === 0) {
     alert('Añade al menos un producto o servicio para cotizar.');
@@ -1405,11 +1414,13 @@ function generateAndSendQuoteWhatsApp() {
   }
 
   const clientName = prompt('Ingresa tu nombre para personalizar la cotización:') || 'Cliente';
+  const recipient = prompt('Número de WhatsApp de destino (10 dígitos, México):') || '';
+  if (!recipient) return;
   const totalAmount = getCartSubtotal();
   const itemsText = state.cart.map(it => `• ${it.name} (x${it.quantity}) - $${formatMoney(it.price * it.quantity)}`).join('\n');
 
   const message = `¡Hola Estética Irene! Quisiera cotizar los siguientes productos y servicios:\n\n${itemsText}\n\n*Total Cotizado Estimado:* $${formatMoney(totalAmount)} MXN\nCliente: ${clientName}\n\n¿Tienen disponibilidad y existencias? ¡Gracias!`;
-  const url = `https://api.whatsapp.com/send?phone=525512345678&text=${encodeURIComponent(message)}`;
+  const url = `https://api.whatsapp.com/send?phone=${formatWhatsAppPhone(recipient)}&text=${encodeURIComponent(message)}`;
   window.open(url, '_blank');
 }
 
@@ -1679,10 +1690,8 @@ function downloadLatestSignedDocument() {
 
 function inspectLatestDocInVerifier() {
   closeSuccessModal();
-  refreshVerifierDocList();
-  loadDocumentIntoVerifier(0);
-  scrollToSection('seguridad-documentos');
-  runIntegrityVerification();
+  sessionStorage.setItem('irene_admin_open_docs', 'true');
+  window.location.href = 'admin.html';
 }
 
 // ---------------- AVISOS CONTINUOS ---------------- //

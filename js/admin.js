@@ -29,6 +29,10 @@ function checkAuthSession() {
     if (loginScreen) loginScreen.style.display = 'none';
     if (adminLayout) adminLayout.style.display = 'flex';
     loadDashboardData();
+    if (sessionStorage.getItem('irene_admin_open_docs') === 'true') {
+      sessionStorage.removeItem('irene_admin_open_docs');
+      switchAdminTab('documentos');
+    }
   } else {
     if (loginScreen) loginScreen.style.display = 'flex';
     if (adminLayout) adminLayout.style.display = 'none';
@@ -88,7 +92,7 @@ function switchAdminTab(tabName, linkEl) {
   else if (tabName === 'servicios') loadAdminServices();
   else if (tabName === 'cotizaciones') loadAdminQuotes();
   else if (tabName === 'correos') loadAdminEmailLogs();
-  else if (tabName === 'documentos') loadAdminSignedDocs();
+  else if (tabName === 'documentos') { loadAdminSignedDocs(); renderAdminSecurityCatalog(); loadSpeiSettings(); }
   else if (tabName === 'encuestas') loadAdminSurveys();
   else if (tabName === 'avisos') loadAdminAnnouncements();
 }
@@ -642,6 +646,68 @@ async function verifyAdminDoc(index) {
   if (!doc || typeof IreneCrypto === 'undefined') return;
   const res = await IreneCrypto.verifyElectronicDocument(doc);
   alert(`${res.valid ? '✓ ÍNTEGRO Y VÁLIDO' : '✗ ALTERADO'}\n\n${res.reason}\n\nHash SHA-256: ${res.recalculatedHash}`);
+}
+
+function renderAdminSecurityCatalog() {
+  if (typeof IreneCrypto === 'undefined') return;
+  const docs = document.getElementById('electronicDocsList');
+  const certs = document.getElementById('certificationMechanismsList');
+  if (docs) docs.innerHTML = IreneCrypto.ELECTRONIC_DOCS_CATALOG.map(d => `<div class="doc-item"><strong>${escapeHtml(d.tipo)}</strong><br><span>${escapeHtml(d.uso)}</span></div>`).join('');
+  if (certs) certs.innerHTML = IreneCrypto.CERTIFICATION_MECHANISMS.map(c => `<div class="doc-item"><strong>${escapeHtml(c.nombre)}</strong><br><span>${escapeHtml(c.alcance)}</span></div>`).join('');
+  refreshAdminVerifierList();
+}
+
+function refreshAdminVerifierList() {
+  const select = document.getElementById('verifierDocSelect');
+  const docs = JSON.parse(localStorage.getItem('irene_signed_docs') || '[]');
+  if (!select) return;
+  select.innerHTML = docs.length ? docs.map((d, i) => `<option value="${i}">#${escapeHtml(d.documento.folio || 'Sin folio')} — ${escapeHtml(d.documento.tipoDocumento || 'Documento')}</option>`).join('') : '<option value="">No hay documentos guardados</option>';
+  if (docs.length) loadAdminDocumentIntoVerifier(0);
+}
+
+function loadAdminDocumentIntoVerifier(index) {
+  const doc = JSON.parse(localStorage.getItem('irene_signed_docs') || '[]')[Number(index)];
+  if (!doc) return;
+  document.getElementById('verifierJsonInput').value = JSON.stringify(doc.documento, null, 2);
+  document.getElementById('verifierExpectedHash').textContent = doc.integridad.hashSHA256;
+  document.getElementById('verifierSignatureBox').textContent = doc.integridad.firmaDigital;
+  document.getElementById('verificationResultBox').style.display = 'none';
+}
+
+async function verifyAdminDocumentContent() {
+  const index = Number(document.getElementById('verifierDocSelect').value);
+  const original = JSON.parse(localStorage.getItem('irene_signed_docs') || '[]')[index];
+  const box = document.getElementById('verificationResultBox');
+  if (!original) { alert('No hay documento seleccionado.'); return; }
+  try {
+    const data = JSON.parse(document.getElementById('verifierJsonInput').value);
+    const result = await IreneCrypto.verifyElectronicDocument({ documento: data, integridad: original.integridad });
+    box.style.display = 'block';
+    box.className = `verification-result ${result.valid ? 'valid' : 'invalid'}`;
+    box.textContent = `${result.valid ? 'Documento íntegro y firma válida.' : 'Documento alterado o firma no válida.'} ${result.reason} Hash recalculado: ${result.recalculatedHash}`;
+  } catch (err) {
+    box.style.display = 'block'; box.className = 'verification-result invalid'; box.textContent = 'El contenido no es JSON válido.';
+  }
+}
+
+function loadSpeiSettings() {
+  const config = JSON.parse(localStorage.getItem('irene_spei_settings') || '{}');
+  document.getElementById('speiBankName').value = config.bank || '';
+  document.getElementById('speiBeneficiary').value = config.beneficiary || '';
+  document.getElementById('speiAccountType').value = config.type || 'clabe';
+  document.getElementById('speiAccountNumber').value = config.account || '';
+}
+
+function saveSpeiSettings() {
+  const config = {
+    bank: document.getElementById('speiBankName').value.trim(),
+    beneficiary: document.getElementById('speiBeneficiary').value.trim(),
+    type: document.getElementById('speiAccountType').value,
+    account: document.getElementById('speiAccountNumber').value.trim()
+  };
+  if (!config.account) { alert('Escribe una CLABE o número de cuenta.'); return; }
+  localStorage.setItem('irene_spei_settings', JSON.stringify(config));
+  alert('Datos SPEI guardados en este navegador.');
 }
 
 // ---------------- RECOPILACIÓN DE DATOS (ENCUESTA DEL PMV - PUNTO G) ---------------- //

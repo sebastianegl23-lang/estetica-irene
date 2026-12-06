@@ -275,9 +275,9 @@
             </tbody>
           </table>
         </div>
+      <!-- ================= TAB: GESTIÓN DE PRODUCTOS (AGREGAR / EDITAR) ================= -->
       </div>
 
-      <!-- ================= TAB: GESTIÓN DE PRODUCTOS (AGREGAR / EDITAR) ================= -->
       <div class="admin-tab-pane" id="tab-productos">
         <div style="background: #fff; padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px;">
           <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; flex: 1;">
@@ -416,6 +416,26 @@
               <!-- Renderizado dinámico -->
             </tbody>
           </table>
+        </div>
+        <div class="security-grid" style="margin-top:22px">
+          <div class="security-card"><h4>Documentos electrónicos que genera el negocio</h4><div id="electronicDocsList"></div></div>
+          <div class="security-card"><h4>Mecanismos de certificación aplicables</h4><div id="certificationMechanismsList"></div></div>
+        </div>
+        <div class="verifier-box" style="margin-top:22px">
+          <h4>Verificador de integridad SHA-256 y firma digital</h4>
+          <div class="form-group"><label class="form-label" for="verifierDocSelect">Documento firmado</label><select id="verifierDocSelect" class="form-control" onchange="loadAdminDocumentIntoVerifier(this.value)"><option value="">No hay documentos guardados</option></select></div>
+          <div class="form-group"><label class="form-label" for="verifierJsonInput">Contenido del documento (JSON)</label><textarea id="verifierJsonInput" class="form-control" rows="7" style="font-family:monospace"></textarea></div>
+          <div class="form-group"><strong>Hash original:</strong><div class="hash-code-box" id="verifierExpectedHash">-</div><strong>Firma digital:</strong><div class="hash-code-box" id="verifierSignatureBox">-</div></div>
+          <button type="button" class="btn btn-primary" onclick="verifyAdminDocumentContent()">Verificar documento</button><div class="verification-result" id="verificationResultBox"></div>
+        </div>
+        <div class="security-card" style="margin-top:22px">
+          <h4>Datos para transferencia SPEI</h4><p>Configura los datos reales que verán los clientes. Completa CLABE o número de cuenta.</p>
+          <div class="form-group"><label class="form-label" for="speiBankName">Banco</label><input id="speiBankName" class="form-control" placeholder="Nombre del banco"></div>
+          <div class="form-group"><label class="form-label" for="speiBeneficiary">Beneficiario</label><input id="speiBeneficiary" class="form-control" placeholder="Nombre del titular"></div>
+          <div class="form-group"><label class="form-label" for="speiAccountType">Tipo de dato</label><select id="speiAccountType" class="form-control"><option value="clabe">CLABE interbancaria</option><option value="cuenta">Número de cuenta</option></select></div>
+          <div class="form-group"><label class="form-label" for="speiAccountNumber">CLABE o número de cuenta</label><input id="speiAccountNumber" class="form-control" inputmode="numeric" placeholder="Escribe el dato real"></div>
+          <button type="button" class="btn btn-primary" onclick="saveSpeiSettings()">Guardar datos SPEI</button>
+          <small style="display:block;margin-top:8px">Los datos se guardan en este navegador. Para que los clientes los vean desde otros dispositivos, el sitio publicado necesita sincronización de servidor.</small>
         </div>
       </div>
 

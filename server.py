@@ -698,7 +698,9 @@ class IreneRequestHandler(http.server.SimpleHTTPRequestHandler):
             f"Método de pago: {payment_method}\n"
             f"Total único: ${total_amount:.2f} MXN"
         )
-        wa_url = f"https://api.whatsapp.com/send?phone=525512345678&text={wa_text}"
+        wa_digits = "".join(ch for ch in client_phone if ch.isdigit())
+        wa_phone = wa_digits if wa_digits.startswith("52") and len(wa_digits) >= 12 else ("52" + wa_digits if len(wa_digits) == 10 else wa_digits)
+        wa_url = f"https://api.whatsapp.com/send?phone={wa_phone}&text={wa_text}"
 
         self.send_json({
             "success": True,
@@ -759,7 +761,9 @@ class IreneRequestHandler(http.server.SimpleHTTPRequestHandler):
             f"Detalles:\n{items_summary}\n"
             f"Total Cotizado: ${total_amount:.2f} MXN"
         )
-        wa_url = f"https://api.whatsapp.com/send?phone=525512345678&text={wa_text}"
+        wa_digits = "".join(ch for ch in client_phone if ch.isdigit())
+        wa_phone = wa_digits if wa_digits.startswith("52") and len(wa_digits) >= 12 else ("52" + wa_digits if len(wa_digits) == 10 else wa_digits)
+        wa_url = f"https://api.whatsapp.com/send?phone={wa_phone}&text={wa_text}"
 
         self.send_json({
             "success": True,

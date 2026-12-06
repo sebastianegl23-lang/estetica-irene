@@ -88,7 +88,6 @@
         <div class="logo-badge">I</div>
         <div class="brand-text">
           <h1>Estética Unisex Irene</h1>
-          <span>Belleza &bull; Cuidado &bull; Estilo</span>
         </div>
       </a>
 
@@ -98,7 +97,6 @@
         <li><a href="#catalogo" onclick="closeMobileMenu()">Catálogo</a></li>
         <li><a href="#agendar" onclick="closeMobileMenu()">Agendar Cita</a></li>
         <li><a href="#cotizador" onclick="closeMobileMenu()">Cotizador</a></li>
-        <li><a href="#seguridad-documentos" onclick="closeMobileMenu()">Seguridad y Docs</a></li>
         <li><a href="#avisos" onclick="closeMobileMenu()">Avisos</a></li>
       </ul>
 
@@ -520,94 +518,6 @@
   </section>
 
   <!-- ================= SECCIÓN DE SEGURIDAD, DOCUMENTOS ELECTRÓNICOS Y VERIFICACIÓN ================= -->
-  <section class="section section-alt" id="seguridad-documentos">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-subtitle">Criptografía, Integridad y Normativa</span>
-        <h3 class="section-title">Documentos Electrónicos, Firma Digital y Verificador Hash</h3>
-        <p class="section-desc">Arquitectura de seguridad documental, criterios de pago y mecanismo interactivo de verificación de integridad mediante SHA-256 y firma digital ECDSA.</p>
-      </div>
-
-      <!-- Aviso obligatorio sobre validez fiscal y alcance del hash -->
-      <div class="legal-alert-box">
-        <strong>⚠️ Aviso Importante de Alcance Legal y Fiscal (Entorno de Prueba):</strong><br>
-        1. <strong>Los documentos fiscales simulados deberán indicar expresamente que NO tienen validez fiscal</strong> (no sustituyen un CFDI 4.0 timbrado ante el SAT).<br>
-        2. <strong>La verificación mediante hash no sustituye una certificación formal</strong> (como certificados emitidos por el SAT o constancias NOM-151 de un PSC); garantiza únicamente la integridad técnica de los datos dentro de esta plataforma.
-      </div>
-
-      <!-- Criterio sobre Micropagos -->
-      <div class="micropay-policy-box">
-        <strong style="color: var(--dark); display: block; margin-bottom: 6px;">💡 Criterio del Modelo de Pagos: ¿Por qué no se aplican sistemas de micropago?</strong>
-        Respecto a los sistemas de micropago, <strong>no son aplicables como modelo central del negocio</strong>: aunque los servicios o anticipos puedan ser accesibles, los cortes, tintes o productos de estética no son consumos digitales fraccionados de centavos ni de alta rotación constante, y en montos pequeños las comisiones o la fricción de un cobro separado restarían claridad frente a la cotización total de la cita o producto. Por ello, Estética Unisex Irene opera mediante <strong>pago unificado (cita + productos)</strong> por Tarjeta, Transferencia SPEI, PayPal o Pago en Físico.
-      </div>
-
-      <div class="security-grid">
-        <!-- Documentos electrónicos identificados -->
-        <div class="security-card">
-          <h4>📄 Documentos Electrónicos que Genera el Negocio</h4>
-          <div id="electronicDocsList">
-            <!-- Renderizado dinámico desde crypto-docs.js -->
-          </div>
-        </div>
-
-        <!-- Mecanismos de certificación aplicables -->
-        <div class="security-card">
-          <h4>🏛️ Mecanismos de Certificación Aplicables al Negocio</h4>
-          <div id="certificationMechanismsList">
-            <!-- Renderizado dinámico desde crypto-docs.js -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Verificador Interactivo de Integridad Documental (Prueba en Vivo) -->
-      <div class="verifier-box">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
-          <div>
-            <h4 style="font-size: 18px; font-weight: 800; color: var(--dark);">🔍 Verificador de Integridad Documental (SHA-256 + Firma Digital ECDSA)</h4>
-            <p style="font-size: 13px; color: var(--text-muted);">Selecciona un documento emitido o edita su contenido para comprobar cómo el hash SHA-256 y la firma digital detectan cualquier alteración.</p>
-          </div>
-          <span class="status-badge Confirmada">Web Crypto API Activo</span>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="verifierDocSelect">1. Seleccionar Documento Electrónico Emitido (para prueba):</label>
-          <select id="verifierDocSelect" class="form-control" onchange="loadDocumentIntoVerifier(this.value)">
-            <option value="">-- Aún no hay documentos generados en esta sesión (agenda una cita o cotiza primero, o usa el ejemplo) --</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="verifierJsonInput">2. Contenido Canónico del Documento Electrónico (JSON editable para prueba de alteración):</label>
-          <textarea id="verifierJsonInput" class="form-control" rows="7" style="font-family: monospace; font-size: 12px;"></textarea>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px;">
-          <div>
-            <label class="form-label" style="margin-bottom: 2px;">Hash SHA-256 Original Esperado:</label>
-            <div class="hash-code-box" id="verifierExpectedHash">-</div>
-          </div>
-          <div>
-            <label class="form-label" style="margin-bottom: 2px;">Firma Digital ECDSA P-256 (Base64):</label>
-            <div class="hash-code-box" id="verifierSignatureBox" style="color: #fde68a;">-</div>
-          </div>
-        </div>
-
-        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <button type="button" class="btn btn-primary" onclick="runIntegrityVerification()">
-            ✓ Verificar Integridad (Hash + Firma Digital)
-          </button>
-          <button type="button" class="btn btn-outline" onclick="simulateDocumentTampering()">
-            ⚠️ Simular Alteración de Datos (Prueba de Fraude)
-          </button>
-          <button type="button" class="btn btn-secondary" onclick="restoreOriginalDocumentToVerifier()">
-            ↺ Restaurar Documento Original
-          </button>
-        </div>
-
-        <div class="verification-result" id="verificationResultBox"></div>
-      </div>
-    </div>
-  </section>
 
   <!-- ================= SECCIÓN DE AVISOS CONTINUOS Y ACTUALIZACIONES ================= -->
   <section class="section" id="avisos">
@@ -831,7 +741,6 @@
           <li><a href="#catalogo">Catálogo de Productos</a></li>
           <li><a href="#agendar">Agendar Cita y Pagar</a></li>
           <li><a href="#cotizador">Cotizador</a></li>
-          <li><a href="#seguridad-documentos">Seguridad y Documentos</a></li>
         </ul>
       </div>
 
