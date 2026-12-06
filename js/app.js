@@ -710,15 +710,12 @@ function renderPaymentDetailsPanel(context) {
     `;
   } else if (method === 'Transferencia') {
     const refCode = `IRENE-${Math.floor(10000 + Math.random() * 90000)}`;
-    const spei = JSON.parse(localStorage.getItem('irene_spei_settings') || '{}');
-    const accountLabel = spei.type === 'cuenta' ? 'Número de cuenta' : 'CLABE interbancaria';
-    const accountValue = (spei.account || '').trim();
     panel.innerHTML = `
       <strong style="color: var(--dark); font-size: 14px; display: block; margin-bottom: 10px;">🏦 Transferencia Electrónica SPEI</strong>
       <div class="spei-box">
-        <div><strong>Banco Destino:</strong> ${escapeHtml(spei.bank || 'Por configurar')}</div>
-        <div><strong>Beneficiario:</strong> ${escapeHtml(spei.beneficiary || 'Por configurar')}</div>
-        <div><strong>${accountLabel}:</strong> <code>${escapeHtml(accountValue || 'Configura estos datos en el panel de administración')}</code></div>
+        <div><strong>Banco Destino:</strong> BBVA México (Entorno de Prueba)</div>
+        <div><strong>Beneficiario:</strong> Estética Unisex Irene S.A. de C.V.</div>
+        <div><strong>CLABE Interbancaria:</strong> <code>0121 8000 1234 5678 90</code></div>
         <div><strong>Referencia sugerida:</strong> <code id="${prefix}SpeiSuggestedRef">${refCode}</code></div>
       </div>
       <div class="form-group" style="margin-bottom: 0;">

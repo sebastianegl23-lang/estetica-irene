@@ -92,7 +92,7 @@ function switchAdminTab(tabName, linkEl) {
   else if (tabName === 'servicios') loadAdminServices();
   else if (tabName === 'cotizaciones') loadAdminQuotes();
   else if (tabName === 'correos') loadAdminEmailLogs();
-  else if (tabName === 'documentos') { loadAdminSignedDocs(); renderAdminSecurityCatalog(); loadSpeiSettings(); }
+  else if (tabName === 'documentos') { loadAdminSignedDocs(); renderAdminSecurityCatalog(); }
   else if (tabName === 'encuestas') loadAdminSurveys();
   else if (tabName === 'avisos') loadAdminAnnouncements();
 }
@@ -688,26 +688,6 @@ async function verifyAdminDocumentContent() {
   } catch (err) {
     box.style.display = 'block'; box.className = 'verification-result invalid'; box.textContent = 'El contenido no es JSON válido.';
   }
-}
-
-function loadSpeiSettings() {
-  const config = JSON.parse(localStorage.getItem('irene_spei_settings') || '{}');
-  document.getElementById('speiBankName').value = config.bank || '';
-  document.getElementById('speiBeneficiary').value = config.beneficiary || '';
-  document.getElementById('speiAccountType').value = config.type || 'clabe';
-  document.getElementById('speiAccountNumber').value = config.account || '';
-}
-
-function saveSpeiSettings() {
-  const config = {
-    bank: document.getElementById('speiBankName').value.trim(),
-    beneficiary: document.getElementById('speiBeneficiary').value.trim(),
-    type: document.getElementById('speiAccountType').value,
-    account: document.getElementById('speiAccountNumber').value.trim()
-  };
-  if (!config.account) { alert('Escribe una CLABE o número de cuenta.'); return; }
-  localStorage.setItem('irene_spei_settings', JSON.stringify(config));
-  alert('Datos SPEI guardados en este navegador.');
 }
 
 // ---------------- RECOPILACIÓN DE DATOS (ENCUESTA DEL PMV - PUNTO G) ---------------- //
